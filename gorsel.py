@@ -1,9 +1,10 @@
 """Haber görselleri, konu kişisinin portresi ve Shorts puanı."""
-import concurrent.futures as cf, hashlib, io, json, re, time, unicodedata
+import concurrent.futures as cf, hashlib, io, json, re, threading, time, unicodedata
 from collections import Counter
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 import cv2, numpy as np, requests
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 VERI = Path(__file__).parent / "veri"
 DEPO = VERI / "gorsel"
@@ -12,17 +13,28 @@ YUZ = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_alt
 YUZ2 = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
 
 
-def yuz(im):
-    """En büyük yüz (x, y, w, h) ya da None."""
+KILIT = threading.Lock()      # OpenCV bulucusu aynı anda iki işte kullanılamaz
+
+
+def yuzler(im):
+    with KILIT: return _yuzler(im)
+
+
+def _yuzler(im):
+    """Yüzler [x, y, w, h], büyükten küçüğe."""
     g = cv2.cvtColor(np.array(im), cv2.COLOR_RGB2GRAY)
     k = 480 / max(g.shape)
     b = YUZ.detectMultiScale(cv2.resize(g, None, fx=k, fy=k), 1.08, 5, minSize=(34, 34))
     b = [r for r in b if (r[1] + r[3] / 2) < g.shape[0] * k * .6]      # alt yarıdaki "yüz" çoğunlukla bacak ya da reklam
+    out = []
     for x, y, w, h in sorted(b, key=lambda r: -r[2] * r[3]):
         x, y, w, h = (int(v / k) for v in (x, y, w, h))
         p = g[max(0, y - h // 3):y + h + h // 3, max(0, x - w // 3):x + w + w // 3]      # ikinci bulucu da onaylasın (kulak, desen elenir)
-        if len(YUZ2.detectMultiScale(cv2.resize(p, (200, 200)), 1.08, 4, minSize=(80, 80))): return [x, y, w, h]
-    return None
+        if len(YUZ2.detectMultiScale(cv2.resize(p, (200, 200)), 1.08, 4, minSize=(80, 80))): out.append([x, y, w, h])
+    return out
+
+
+def yuz(im): return next(iter(yuzler(im)), None)
 
 
 def kirp(im, oran, y=None):
@@ -34,6 +46,25 @@ def kirp(im, oran, y=None):
     return im.crop((int(x0), int(y0), int(x0 + w), int(y0 + h)))
 
 
+def sigdir(im, oran=16 / 9):
+    """Kapak kadrajı: hiçbir yüz kesilmez. Yüzler kırpılan alana sığmıyorsa ya da dik fotoğrafta yüz bulunamadıysa
+    fotoğrafın tamamı, kendi bulanık halinin üstünde gösterilir."""
+    W, H = im.size
+    b = [y for y in yuzler(im) if y[2] > .07 * W]
+    if W / H >= oran: return kirp(im, oran, b[0] if b else None)
+    h = W / oran
+    if b:
+        ust, alt = max(0, min(y[1] - y[3] * .5 for y in b)), min(H, max(y[1] + y[3] * 1.25 for y in b))
+        if alt - ust <= h:
+            y0 = int(min(max((ust + alt) / 2 - h / 2, 0), H - h)) if alt - ust > h * .6 else int(min(max(ust - h * .06, 0), H - h))
+            return im.crop((0, y0, W, y0 + int(h)))
+    elif W / H >= 1.45: return im.crop((0, 0, W, int(h)))      # az kesilir: kafa üstte olduğu için alttan
+    g = H * oran
+    zemin = kirp(im, oran).resize((240, 135)).filter(ImageFilter.GaussianBlur(9)).point(lambda p: p * 6 // 10).resize((int(g), H))
+    zemin.paste(im, ((int(g) - W) // 2, 0))
+    return zemin
+
+
 def indir(u):
     for _ in range(3):
         r = requests.get(u, headers={"User-Agent": "haber-panosu/1.0"} if "wikimedia" in u else UA, timeout=15)
@@ -43,25 +74,39 @@ def indir(u):
     return ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")
 
 
+def asil(u):
+    """Turkuvaz siteleri paylaşım görselini ortadan kırpıp kafayı kesiyor; ?u= içindeki asıl fotoğraf tamdır."""
+    g = parse_qs(urlparse(u).query).get("u", [""])[0]
+    return g if re.match(r"https://i\w*\.tmgrup\.com\.tr/", g) else u
+
+
 def kapak(adresler):
-    """Aday görsellerden ilk yeterli olanı 960 px 16:9 webp olarak saklar; dosya adını döndürür."""
+    """Yüzü görünen ilk aday, yoksa ilk yeterli aday 960 px 16:9 webp olur; dosya adını döndürür. Yüzlü dosyanın adı y ile biter."""
     DEPO.mkdir(parents=True, exist_ok=True)
-    yedek = ""
-    for u in adresler[:5]:
-        ad = hashlib.md5(u.encode()).hexdigest()[:16]
-        yol, kotu = DEPO / f"{ad}.webp", DEPO / f"{ad}.yok"
-        if yol.exists(): return yol.name
+    yedek = []
+    for u in map(asil, adresler[:5]):
+        if "wikimedia" in u and yedek and yedek[0][0] < 2: continue      # haberin kendi fotoğrafı varken arşiv fotoğrafı yalnız kesik görselin yerine geçer
+        ad = hashlib.md5(("4" + u).encode()).hexdigest()[:16]      # kadraj kuralı değişince sayı artar, görseller yeniden hazırlanır
+        yol, yuzlu, kotu = DEPO / f"{ad}.webp", DEPO / f"{ad}y.webp", DEPO / f"{ad}.yok"
+        if yuzlu.exists(): return yuzlu.name
         if kotu.exists(): continue
         try:
-            im = indir(u)
-            if im.width < 500 or im.height < 280: raise ValueError("küçük")
-            im = kirp(im, 16 / 9, yuz(im))
-            im.resize((min(960, im.width), round(min(960, im.width) * 9 / 16)), Image.LANCZOS).save(yol, "WEBP", quality=82, method=4)
-            if im.width >= 900: return yol.name
-            yedek = yedek or yol.name
+            if not yol.exists():
+                im = indir(u)
+                if im.width < 500 or im.height < 280: raise ValueError("küçük")
+                k = np.asarray(im.convert("L").resize((64, 36)))
+                if k.std() < 18 or np.percentile(k, 95) < 60: raise ValueError("boş ya da kapkara")
+                var = bool(yuzler(im)); im = sigdir(im)
+                en = min(960, im.width)
+                im.resize((en, round(en * 9 / 16)), Image.LANCZOS).save(gecici := DEPO / f"{ad}-{threading.get_ident()}.tmp", "WEBP", quality=82, method=4)
+                gecici.replace(yuzlu if var else yol)      # aynı fotoğrafı iki haber isteyebilir, yarım dosya okunmasın
+                if var: return yuzlu.name
+            # Haber7 paylaşım görselini ortadan kırpar; yüz de bulunamadıysa kafa büyük olasılıkla kesiktir
+            yedek = sorted(yedek + [(2 if "og_image" in u else 0 if Image.open(yol).width >= 900 else 1, yol.name)], key=lambda x: x[0])
         except requests.RequestException: continue      # geçici olabilir, sonraki taramada yeniden denenir
-        except Exception: kotu.touch()
-    return yedek
+        except (ValueError, OSError) as x:
+            if not isinstance(x, PermissionError): kotu.touch()
+    return yedek[0][1] if yedek else ""
 
 
 # ---- kişiler ----
@@ -226,6 +271,8 @@ def temizle():
 
 def test():
     assert "Victor Osimhen" in adlar("Galatasaray'da Victor Osimhen'den haber var")
+    assert asil("https://iaftm.tmgrup.com.tr/a?u=https://iftm.tmgrup.com.tr/b.jpg") == "https://iftm.tmgrup.com.tr/b.jpg" and asil("https://a.com/b?u=https://c.com") == "https://a.com/b?u=https://c.com"
     assert duygu("Başkandan istifa kararı")[0] == "ayrılık ve istifa"
     assert kirp(Image.new("RGB", (800, 1200)), 16 / 9).size == (800, 450)
+    assert abs((lambda s: s[0] / s[1])(sigdir(Image.new("RGB", (800, 1200))).size) - 16 / 9) < .01      # dik fotoğraf kesilmez
     x = kirp(Image.new("RGB", (1600, 900)), 1, [1400, 100, 100, 100]); assert x.size == (900, 900)

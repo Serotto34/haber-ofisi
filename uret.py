@@ -1,12 +1,12 @@
 """Siteleri tarar, public/ klasörünü yazar. GitHub Actions çalıştırır."""
 import base64, json, shutil, sys
 from pathlib import Path
-import gorsel, mac, tara, yatay
+import gorsel, mac, oyuncular, tara, yatay
 
 sys.stdout.reconfigure(encoding="utf-8")
 K = Path(__file__).parent
 P = K / "public"
-for m in (mac, yatay):              # yan bölümler bozulursa haberler yine çıksın
+for m in (mac, yatay, oyuncular):              # yan bölümler bozulursa haberler yine çıksın
     try: m.main()
     except Exception as x: print(m.__name__, "hata:", repr(x)[:200])
 tara.main(); gorsel.temizle()
@@ -20,6 +20,7 @@ if (tara.VERI / "mac.json").exists(): shutil.copy(tara.VERI / "mac.json", P / "m
 if (tara.VERI / "uzun.json").exists():
     u = json.loads((tara.VERI / "uzun.json").read_text("utf-8"))
     (P / "uzun.json").write_text(json.dumps({"t": u["t"], "liste": u["liste"]}, ensure_ascii=False), "utf-8")
+for f in tara.VERI.glob("lig-*.json"): shutil.copy(f, P / f.name)
 k = json.loads((K / "x/k.json").read_text("utf-8"))
 for i, h in enumerate(p["haberler"]):
     h["pk"] = f"h{i // 10}" if h.pop("gor") else ""

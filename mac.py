@@ -13,6 +13,8 @@ LIG = {"tur.1": "Süper Lig", "uefa.champions": "Şampiyonlar Ligi", "uefa.europ
 TURNUVA = {"fifa.world", "uefa.euro"}
 MILLI = {"uefa.euroq", "fifa.worldq.uefa", "uefa.nations", "fifa.friendly"}
 DORT = {"Galatasaray", "Fenerbahce", "Besiktas", "Trabzonspor"}
+DERBI = [{"AC Milan", "Internazionale"}, {"AS Roma", "Lazio"}, {"Juventus", "Torino"}, {"Liverpool", "Everton"}, {"Real Betis", "Sevilla"}, {"Athletic Club", "Real Sociedad"},
+         {"Barcelona", "Espanyol"}, {"Newcastle United", "Sunderland"}, {"Borussia Dortmund", "Schalke 04"}, {"Hamburg SV", "Werder Bremen"}, {"Marseille", "Lyon"}]
 TURKIYE = {"Türkiye", "Turkey", "Turkiye"}
 BUYUK = {"Real Madrid", "Barcelona", "Atlético Madrid", "Manchester City", "Manchester United", "Liverpool", "Arsenal", "Chelsea", "Tottenham Hotspur",
          "Bayern Munich", "Borussia Dortmund", "Juventus", "AC Milan", "Internazionale", "Napoli", "AS Roma", "Paris Saint-Germain", "Marseille"}
@@ -26,10 +28,12 @@ TR = {"Fenerbahce": "Fenerbahçe", "Besiktas": "Beşiktaş", "Istanbul Basaksehi
 
 
 def onem(lig, a, b):
-    """3: dört büyükler, milli takım, büyük turnuva. 2: iki büyük takım. 1.5: Avrupa kupası. 1: diğer lig maçı. 0: gösterme."""
+    """4: dört büyükler. 3: Türkiye, büyük turnuva. 2: iki büyük takım, derbi. 1.7: Şampiyonlar Ligi'nde bir büyük takım. 1.5: Avrupa kupası. 1: diğer lig maçı. 0: gösterme."""
     ik = {a, b}
-    if ik & DORT or ik & TURKIYE or lig in TURNUVA: return 3
-    if ik <= BUYUK or ik <= ULKE: return 2
+    if ik & DORT: return 4
+    if ik & TURKIYE or lig in TURNUVA: return 3
+    if ik <= BUYUK or ik <= ULKE or ik in DERBI: return 2
+    if lig == "uefa.champions" and ik & BUYUK: return 1.7
     if lig in ("uefa.champions", "uefa.europa"): return 1.5
     return 0 if lig in MILLI or lig == "club.friendly" else 1
 
@@ -75,9 +79,9 @@ def main():
 
 
 def test():
-    assert onem("tur.1", "Besiktas", "Goztepe") == 3 and onem("fifa.friendly", "Türkiye", "Malta") == 3 and onem("uefa.euro", "Malta", "Wales") == 3
+    assert onem("tur.1", "Besiktas", "Goztepe") == 4 and onem("fifa.friendly", "Türkiye", "Malta") == 3 and onem("uefa.euro", "Malta", "Wales") == 3
     assert onem("eng.1", "Arsenal", "Chelsea") == 2 and onem("eng.1", "Arsenal", "Fulham") == 1
-    assert onem("uefa.champions", "Inter", "Lens") == 1.5 and onem("uefa.champions", "Internazionale", "Liverpool") == 2
+    assert onem("uefa.champions", "Ajax", "Lens") == 1.5 and onem("uefa.champions", "Arsenal", "Lens") == 1.7 and onem("ita.1", "Lazio", "AS Roma") == 2 and onem("uefa.champions", "Internazionale", "Liverpool") == 2
     assert onem("fifa.friendly", "Qatar", "Malta") == 0 and onem("club.friendly", "Galatasaray U19", "Malta") == 0
     print("maç testi tamam")
 
