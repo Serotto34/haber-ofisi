@@ -53,12 +53,13 @@ input[type=search]{flex:1 1 150px}
 #teams button{flex:none;min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;padding:0 15px}
 #teams button[aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act)}
 #mod{display:inline-flex;justify-self:start;gap:4px;padding:4px;border-radius:12px;background:var(--panel)}
+#mod{flex-wrap:wrap}#mod .oa{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;font-weight:700;font-size:18px;color:var(--soft);text-decoration:none}#mod .oa:hover{color:var(--ink)}
 #mod button{border:0;border-radius:9px;background:none;min-height:44px;padding:0 18px;font-weight:700;font-size:18px;color:var(--soft)}
 #mod button[aria-selected=true]{background:var(--act);color:var(--on)}
 /* maçlar */
 #maclar{padding-top:22px}
 .mb{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.mb h2{font-size:24px}
-#mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mk{font-size:19px;margin:14px 0 8px}.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .ma{background:var(--panel);border-radius:10px;padding:10px 12px;display:grid;gap:5px}
 .ma small{font-size:14px;color:var(--soft)}.ma small b{color:var(--ink)}
 .ta{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;font-weight:600;line-height:1.2}.ta img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
@@ -68,7 +69,7 @@ input[type=search]{flex:1 1 150px}
 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
 .c{display:flex;flex-direction:column;gap:8px}
 .c.buyuk{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px 26px;align-content:start}.c.buyuk .f{grid-row:1/9}.c.buyuk>:not(.f){grid-column:2}.c.buyuk .do{align-self:end}
-.f{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--panel)}
+.f{position:relative;color:inherit;text-decoration:none;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--panel)}
 .f img{width:100%;height:100%;object-fit:cover;display:block}
 .f.bos{display:grid;place-items:center;background:#4a1d86;color:#fff;font:800 28px/1 "Sofia Sans Condensed",sans-serif}
 .pu{position:absolute;left:10px;top:10px;background:#e5202b;color:#fff;border-radius:8px;padding:5px 9px;font-weight:700;font-size:15px;line-height:1.1}
@@ -86,7 +87,7 @@ input[type=search]{flex:1 1 150px}
 .b.p{background:var(--act);color:var(--on);border-color:var(--act)}
 .b:disabled{opacity:.65;cursor:default}
 .r{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 14px;padding-block:14px;border-bottom:1px solid var(--line);align-content:start}
-.r .po{width:76px;height:76px}.r h3{font-size:19px;line-height:1.15}.r .do{grid-column:2;margin:0}
+.r .po{width:76px;height:76px}.r .gn{height:43px}.r h3{font-size:19px;line-height:1.15}.r .do{grid-column:2;margin:0}
 .r .meta{font-size:14px;color:var(--soft);margin-top:3px}.r .meta b{color:var(--ink)}
 .kisa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}
 .err{color:var(--red);font-size:15px;margin:4px 0}
@@ -99,7 +100,7 @@ textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:
 #more{margin:24px 0}
 footer{padding-block:26px 50px;color:var(--soft);font-size:15px}
 footer p{max-width:80ch}
-@media(max-width:1000px){#mg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){#mg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.mg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.kisa{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){#bar{position:static}.g{grid-template-columns:minmax(0,1fr)}.c.buyuk{display:flex}.c.buyuk .do{align-self:auto}.tab{font-size:17px;margin-right:12px}#kat{height:600px}#bas{padding-top:12px;gap:8px}h1{font-size:20px}#gor button{padding:0 10px;font-size:15px}.e{font-size:14px;padding:4px 8px 5px}.e small{font-size:13px}#son{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.f img{animation:ac .3s ease-out}@keyframes ac{from{opacity:0}}}
@@ -111,7 +112,7 @@ footer p{max-width:80ch}
 <div id="et"></div>
 <div id="sor"><div id="cevap" role="status" hidden></div><form><input id="istek" autocomplete="off" aria-label="Yöneticiye yaz" placeholder="Yöneticiye yaz: “bugün hangi 3 haberi çekeyim?”"><button id="gonder">Gönder</button></form></div>
 </section>
-<div id="bar"><div class="w"><div id="mod" role="tablist" aria-label="Video türü"><button type="button" role="tab" id="m-shorts">Shorts Video</button><button type="button" role="tab" id="m-yatay">Yatay Video</button></div><div class="row"><div role="tablist" id="alt" aria-label="Kaynak"><button class="tab" role="tab" id="t-haber">Haber siteleri</button><button class="tab" role="tab" id="t-x">X masası</button><button class="tab" role="tab" id="t-metin">Metinler</button></div>
+<div id="bar"><div class="w"><div id="mod"><span role="tablist" aria-label="Video türü"><button type="button" role="tab" id="m-shorts">Shorts Video</button><button type="button" role="tab" id="m-yatay">Yatay Video</button></span><a class="oa" href="oyuncu.html">Oyuncu Analiz</a></div><div class="row"><div role="tablist" id="alt" aria-label="Kaynak"><button class="tab" role="tab" id="t-haber">Haber siteleri</button><button class="tab" role="tab" id="t-x">X masası</button><button class="tab" role="tab" id="t-metin">Metinler</button></div>
 <input type="search" id="ara" placeholder="Haberlerde ara" aria-label="Ara">
 <select id="kaynak" aria-label="Kaynak"></select>
 <select id="sira" aria-label="Sıralama"><option value="v">Shorts puanına göre</option><option value="n">En çok paylaşılan</option><option value="son">En yeni</option></select></div><div id="teams"></div></div></div>
@@ -168,9 +169,11 @@ function sec(s){if(s!==sekme){adet=36;masa=null}sekme=s;const uz=s==='uzun';if(!
 /* yaklaşan maçlar */
 function maclar(){const hep=(F?.maclar||[]).filter(m=>m.t>Date.now()/1000-600);$('maclar').hidden=!hep.length;if(!hep.length)return
  const lig=$('mlig').value,ligler=[...new Set(hep.map(m=>m.l))].sort((a,b)=>SIRA(a)-SIRA(b));$('mlig').replaceChildren(E('option',{value:'',textContent:'Önemli maçlar'}),...ligler.map(l=>E('option',{value:l,textContent:l})));$('mlig').value=ligler.includes(lig)?lig:''
- const on=hep.filter(m=>m.n>=2),ms=$('mlig').value?hep.filter(m=>m.l===lig):macHep?hep.filter(m=>m.n>1):on,kap=macHep?ms.length:innerWidth<620?4:8
- $('mg').replaceChildren(...ms.slice(0,kap).map(m=>{const d=new Date(m.t*1000),ta=(ad,g)=>E('div',{className:'ta'},guvenli(g)?E('img',{src:g,alt:'',loading:'lazy',width:24,height:24}):E('span'),E('span',{textContent:ad}));return E('article',{className:'ma'},E('small',{},E('b',{textContent:d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})+(m.k?' '+saat(m.t):'')}),' '+m.l),ta(m.a,m.ga),ta(m.b,m.gb))}))
- $('mh').hidden=!macHep&&ms.length<=kap&&($('mlig').value||hep.filter(m=>m.n>1).length<=kap);$('mh').textContent=macHep?'Daha az göster':'Tümünü göster'}
+ const kutu=m=>{const d=new Date(m.t*1000),ta=(ad,g)=>E('div',{className:'ta'},guvenli(g)?E('img',{src:g,alt:'',loading:'lazy',width:24,height:24}):E('span'),E('span',{textContent:ad}));return E('article',{className:'ma'},E('small',{},E('b',{textContent:d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})+(m.k?' '+saat(m.t):'')}),' '+m.l),ta(m.a,m.ga),ta(m.b,m.gb))}
+ /* önce dört büyükler, sonra büyük maç ve derbiler; hepsi tarih sırasında */
+ const l=$('mlig').value,kap=innerWidth<620?4:8,grup=l?[['',hep.filter(m=>m.l===l)]]:[['Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor',hep.filter(m=>m.n>3)],['Büyük maçlar ve derbiler',hep.filter(m=>m.n<=3&&m.n>=(macHep?1.7:2))]]
+ $('mg').replaceChildren(...grup.filter(([,m])=>m.length).flatMap(([ad,m])=>[ad?E('h3',{className:'mk',textContent:ad}):null,E('div',{className:'mg'},...(macHep?m:m.slice(0,kap)).map(kutu))]).filter(Boolean))
+ $('mh').hidden=!macHep&&!grup.some(([,m])=>m.length>kap)&&(l||!hep.some(m=>m.n===1.7));$('mh').textContent=macHep?'Daha az göster':'Tümünü göster'}
 const LIGLER=['Süper Lig','Şampiyonlar Ligi','Avrupa Ligi','Konferans Ligi','Dünya Kupası','Euro 2028'],SIRA=l=>{const i=LIGLER.indexOf(l);return i<0?99:i}
 /* uzun video fikirleri */
 const kisaSayi=n=>n.toLocaleString('tr-TR',{notation:'compact',maximumFractionDigits:1}),dk=n=>`${n/60|0}:${String(n%60).padStart(2,'0')}`
@@ -198,15 +201,18 @@ const yildiz=h=>h.y?E('span',{},E('span',{className:'st',role:'img','aria-label'
 function dugmeler(h){const d=isler[h.id]?.durum,w=yaz.has(h.id)
  return E('div',{className:'do'},metinler[h.id]?E('button',{className:'b p',textContent:'Metni aç',onclick(){$('ara').value='';sec('metin');document.getElementById('m-'+h.id)?.scrollIntoView({block:'center'})}}):E('button',{className:'b p',textContent:'Metin yaz',onclick:()=>metinYaz(h)}),
   E('button',{className:'b',textContent:d==='yapildi'?'Geri al':'Yapıldı',onclick:()=>isle(h.id,d==='yapildi'?'':'yapildi')}),E('button',{className:'b',textContent:d==='gizli'?'Geri getir':'Gizle',onclick:()=>isle(h.id,d==='gizli'?'':'gizli')}))}
+/* resme basınca: haberi yapanlardan en çok ziyaret edilen site (Tranco sırası, Aralık 2026), X'te en çok beğenilen gönderi */
+const ZIYARET=['sozcu.com','hurriyet.com','aa.com','milliyet.com','haberturk.com','sabah.com','mackolik.com','haber7.com','sporx.com','fotomac.com','fanatik.com','ntvspor.net','turkiyegazetesi.com','aspor.com','htspor.com'],zi=k=>{const i=ZIYARET.findIndex(z=>k.u.split('/')[2].replace('www.','').includes(z));return i<0?99:i}
+const enCok=h=>{const l=h.kaynak.filter(k=>guvenli(k.u));return portal(h.id)==='x'?l[0]:l.sort((a,b)=>zi(a)-zi(b))[0]}
 function kart(h,buyuk){
- const f=E('div',{className:'f'+(h.pk?'':' bos')},h.pk?resim(h.pk,h.id,h.kisi[0]||''):h.e[0],E('span',{className:'pu',textContent:'Shorts '+h.v}),h.video?E('span',{className:'vd',textContent:'Video'}):null)
+ const k0=enCok(h),f=E('a',{className:'f'+(h.pk?'':' bos'),href:k0.u,target:'_blank',rel:'noopener','aria-label':`${kaynakAd(h,k0)}: ${k0.b||h.b}`,title:kaynakAd(h,k0)+(portal(h.id)==='x'?' gönderisini aç':' haberini aç')},h.pk?resim(h.pk,h.id,h.kisi[0]||''):h.e[0],E('span',{className:'pu',textContent:'Shorts '+h.v}),h.video?E('span',{className:'vd',textContent:'Video'}):null)
  return E('article',{id:'h-'+h.id,className:'c'+(buyuk?' buyuk':'')+(isler[h.id]?.durum==='yapildi'?' done':'')},f,
   E('div',{className:h.kisi[1]?'k':''},h.kisi[1]?resim('k',h.kisi[1],h.kisi[0],'po'):null,E('h2',{textContent:kis(h.b,buyuk?170:120)})),
   h.ne.length?E('p',{className:'ne',textContent:h.ne.join(', ')}):null,h.o?E('p',{textContent:kis(h.o,buyuk?260:130)}):null,
   E('div',{className:'src'},yildiz(h),`, ${once(h.son)}`+(h.tk?', takip ettiğin hesap':''),E('div',{},...h.kaynak.filter(k=>guvenli(k.u)).slice(0,buyuk?12:5).map(k=>E('a',{href:k.u,target:'_blank',rel:'noopener',title:k.b,textContent:kaynakAd(h,k)})))),
   hata[h.id]?E('p',{className:'err',textContent:hata[h.id]}):null,dugmeler(h))}
 function satir(h){const k=h.kaynak[0]
- return E('article',{id:'h-'+h.id,className:'r'+(isler[h.id]?.durum==='yapildi'?' done':'')},h.kisi[1]?resim('k',h.kisi[1],h.kisi[0],'po'):h.pk?resim(h.pk,h.id,'','po'):E('span',{className:'po'}),
+ return E('article',{id:'h-'+h.id,className:'r'+(isler[h.id]?.durum==='yapildi'?' done':'')},E('a',{href:enCok(h).u,target:'_blank',rel:'noopener','aria-label':kaynakAd(h,enCok(h))+': '+h.b},h.kisi[1]?resim('k',h.kisi[1],h.kisi[0],'po'):h.pk?resim(h.pk,h.id,'','po gn'):E('span',{className:'po'})),
   E('div',{},E('h3',{textContent:kis(h.b,130)}),E('div',{className:'meta'},E('b',{textContent:'Shorts '+h.v}),', ',yildiz(h),', '+once(h.son)+' ',guvenli(k.u)?E('span',{className:'src'},E('a',{href:k.u,target:'_blank',rel:'noopener',textContent:kaynakAd(h,k)})):null),hata[h.id]?E('p',{className:'err',textContent:hata[h.id]}):null),dugmeler(h))}
 async function isle(id,durum){if(!db)return;try{await db.doc('isler/'+id).set({durum,t:Date.now()/1000|0})}catch{hata[id]='Kaydedilemedi, tekrar dene.';liste()}}
 /* metin yazarı: isteği hazır yazılmış olarak Claude'da açar, hesap sahibinin kendi oturumunda çalışır */
