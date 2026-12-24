@@ -6,6 +6,7 @@ from pathlib import Path
 import requests
 
 VERI = Path(__file__).parent / "veri"
+KURAL = 2      # onem() değişince artır: önbellekteki liste hemen yenilenir
 LIG = {"tur.1": "Süper Lig", "uefa.champions": "Şampiyonlar Ligi", "uefa.europa": "Avrupa Ligi", "uefa.europa.conf": "Konferans Ligi",
        "eng.1": "Premier Lig", "esp.1": "La Liga", "ita.1": "Serie A", "ger.1": "Bundesliga", "fra.1": "Ligue 1",
        "fifa.world": "Dünya Kupası", "uefa.euro": "Euro 2028", "uefa.euroq": "Euro elemeleri", "fifa.worldq.uefa": "Dünya Kupası elemeleri",
@@ -60,7 +61,7 @@ def main():
     dosya = VERI / "mac.json"
     eski = json.loads(dosya.read_text("utf-8")) if dosya.exists() else {"t": 0, "maclar": []}
     simdi = time.time()
-    if simdi - eski["t"] < 3000: return print("maçlar taze")
+    if eski.get("kural") == KURAL and simdi - eski["t"] < 3000: return print("maçlar taze")
     g = datetime.now(timezone.utc)
     aylar = sorted({(g + timedelta(days=d)).strftime("%Y%m") for d in (0, 14, 35)})
     isler = [(l, a) for l in LIG for a in aylar]
@@ -74,7 +75,7 @@ def main():
     gun = lambda m: (m["t"] - simdi) / 86400
     maclar = sorted((m for m in hepsi.values() if -.1 < gun(m) < (35 if m["n"] > 1 else 14)), key=lambda m: (m["t"], -m["n"], m["a"]))
     if len(eksik) == len(LIG): return print("maç kaynağına ulaşılamadı, eski liste kalıyor")
-    VERI.mkdir(exist_ok=True); dosya.write_text(json.dumps({"t": int(simdi), "maclar": maclar}, ensure_ascii=False), "utf-8")
+    VERI.mkdir(exist_ok=True); dosya.write_text(json.dumps({"t": int(simdi), "kural": KURAL, "maclar": maclar}, ensure_ascii=False), "utf-8")
     print(len(maclar), "maç")
 
 
