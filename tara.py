@@ -94,6 +94,11 @@ def zaman(s):
         return None
 
 
+def tweetler(t):
+    """Sayfaya gömülü gönderilerin numaraları (düz, kaçışlı HTML ya da JSON içinde)."""
+    return list(dict.fromkeys(re.findall(r"(?:twitter|x)\.com\\?/\w+\\?/status(?:es)?\\?/(\d{15,20})", t)))[:6]
+
+
 def makale(u):
     t = getir(u)
     s = BeautifulSoup(t, "html.parser")
@@ -109,7 +114,7 @@ def makale(u):
     baslik = " ".join(html.unescape(baslik).split())
     z = re.search(r'"datePublished"\s*:\s*"([^"]+)"', t) or re.search(r'itemprop="datePublished" datetime="([^"]+)"', t)
     gr = urljoin(u, m("og:image", "twitter:image")) if m("og:image", "twitter:image") else ""
-    return {"b": baslik[:220], "gr": gr if gr.startswith("http") else "", "o": m("og:description", "description")[:500],
+    return {"b": baslik[:220], "gr": gr if gr.startswith("http") else "", "tw": tweetler(t), "o": m("og:description", "description")[:500],
             "t": zaman(z.group(1) if z else "") or zaman(m("article:published_time", "datePublished"))}
 
 
@@ -200,7 +205,7 @@ def main():
                 for u in ls: sahip[u].add(s)
             except Exception as e:
                 durum[s] = {"hata": type(e).__name__}
-    yeni = [u for u in sahip if u not in onb or ("gr" not in onb[u] and simdi - onb[u]["t"] < PENCERE)]
+    yeni = [u for u in sahip if u not in onb or (not {"gr", "tw"} <= onb[u].keys() and simdi - onb[u]["t"] < PENCERE)]
     # aynı siteye yüklenmemek için linkler siteler arasında sırayla dağıtılır
     yeni.sort(key=lambda u: hashlib.md5(u.encode()).digest())
 
@@ -272,6 +277,7 @@ def test():
     assert zaman("2026-12-24T10:00:00+03:00") == zaman("2026-12-24T07:00:00Z")
     h = lambda s, saat: {"b": "Galatasaray'da istifa", "t": 100000 - saat * 3600, "s": s}
     assert shorts([h(list("abcdefg"), 1)], 7, ["Galatasaray"], 100000)["v"] > shorts([h(["a"], 9)], 1, ["Galatasaray"], 100000)["v"]
+    assert tweetler('<a href="https://x.com/a/status/2136174525020577952?r=1"> &#34;https://twitter.com/a/status/2136174525020577952&#34; "https:\\/\\/x.com\\/b\\/status\\/2136174525020577953" x.com/c') == ["2136174525020577952", "2136174525020577953"]
     gorsel.test()
     print("tamam")
 
