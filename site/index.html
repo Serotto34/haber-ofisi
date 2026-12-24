@@ -186,13 +186,15 @@ function liste(){
  $('gizli').hidden=!Object.values(isler).some(x=>x.durum==='gizli');$('gizli').textContent=gizliler?'Gizlenenleri kapat':'Gizlenenleri göster'
  const v=V[sekme];if(!v)return
  const q=$('ara').value.toLocaleLowerCase('tr').trim(),s=$('sira').value,d=h=>isler[h.id]?.durum
- const hs=v.haberler.filter(h=>(takim==='Tümü'||h.e.includes(takim)||(takim==='Futbol'&&!h.e.includes('Diğer sporlar')))&&(!masa||(sekme==='x'?masa===h.masa:h.kaynak.some(k=>masa===k.s)))&&(gizliler===(d(h)==='gizli'))&&(!q||(h.b+' '+h.o+' '+h.kisi[0]+' '+h.kaynak.map(k=>k.b+' '+k.s).join(' ')).toLocaleLowerCase('tr').includes(q))).sort((a,b)=>(d(a)==='yapildi')-(d(b)==='yapildi')||b[s]-a[s])
+ /* suz(p, ms): p kaynağının süzülmüş sıralı listesi. Üst manşet seçili kaynağı, alt manşet ötekini gösterir */
+ const suz=(p,ms)=>(V[p]?.haberler||[]).filter(h=>(takim==='Tümü'||h.e.includes(takim)||(takim==='Futbol'&&!h.e.includes('Diğer sporlar')))&&(!ms||(p==='x'?ms===h.masa:h.kaynak.some(k=>ms===k.s)))&&(gizliler===(d(h)==='gizli'))&&(!q||(h.b+' '+h.o+' '+h.kisi[0]+' '+h.kaynak.map(k=>k.b+' '+k.s).join(' ')).toLocaleLowerCase('tr').includes(q))).sort((a,b)=>(d(a)==='yapildi')-(d(b)==='yapildi')||(b[s]??b.v)-(a[s]??a.v))
+ const hs=suz(sekme,masa),oteki=sekme==='x'?'haber':'x',mn=suz(oteki).slice(0,20)
  mansetVer(hs,sekme)
- $('more').hidden=hs.length<=adet
+ if(mn.length)$('mans').append(E('h2',{className:'bol',textContent:oteki==='x'?'X masasında öne çıkanlar':'Haber sitelerinde öne çıkanlar'}),manset(mn))
  if(!hs.length)return $('list').replaceChildren(E('p',{className:'empty',textContent:v.haberler.length?'Bu süzgeçte haber yok. Takımı “Tümü”ne, kaynağı “Tüm siteler”e al.':'X henüz okunmadı. İlk otomatik turdan sonra gönderiler burada olur.'}))
- const mn=hs.length>=5?hs.slice(0,20):[],ilk=hs.slice(mn.length,mn.length+12),kalan=hs.slice(mn.length+12,adet),ad=masa&&(sekme==='x'?V.x.masalar:V.haber.siteler).find(m=>m.id===masa)?.ad
- const bas=E('h2',{className:'bol',textContent:ad?ad:s==='son'?'En yeniler':sekme==='x'?'X’te önce bunları çek':'Önce bunları çek'});if(mn.length)$('mans').append(bas,manset(mn))
- $('list').replaceChildren(...[!mn.length?bas:ilk.length?E('h2',{className:'bol',textContent:'Sıradakiler'}):null,E('div',{className:'g'},...ilk.map((h,i)=>kart(h,!i&&!mn.length&&hs.length>2))),kalan.length?E('h2',{className:'bol',textContent:'Kısa kısa'}):null,kalan.length?E('div',{className:'kisa'},...kalan.map(satir)):null].filter(Boolean))}
+ const ust=new Set(hs.filter(h=>h.pk).slice(0,20)),sira=hs.filter(h=>!ust.has(h)),ilk=sira.slice(0,12),kalan=sira.slice(12,adet),ad=masa&&(sekme==='x'?V.x.masalar:V.haber.siteler).find(m=>m.id===masa)?.ad
+ $('more').hidden=sira.length<=adet
+ $('list').replaceChildren(...[ilk.length?E('h2',{className:'bol',textContent:ad||(sekme==='x'?'X masasında sıradakiler':'Haber sitelerinde sıradakiler')}):null,E('div',{className:'g'},...ilk.map((h,i)=>kart(h,false))),kalan.length?E('h2',{className:'bol',textContent:'Kısa kısa'}):null,kalan.length?E('div',{className:'kisa'},...kalan.map(satir)):null].filter(Boolean))}
 const yildiz=h=>h.y?E('span',{},E('span',{className:'st',role:'img','aria-label':h.y+' yıldız',textContent:'★'.repeat(h.y)}),` ${h.n} site`):E('span',{textContent:[h.l?sayi(h.l)+' beğeni':'',h.n>1?h.n+' hesap':'','@'+h.kaynak[0].s].filter(Boolean).join(', ')})
 function dugmeler(h){const d=isler[h.id]?.durum,w=yaz.has(h.id)
  return E('div',{className:'do'},metinler[h.id]?E('button',{className:'b p',textContent:'Metni aç',onclick(){$('ara').value='';sec('metin');document.getElementById('m-'+h.id)?.scrollIntoView({block:'center'})}}):E('button',{className:'b p',textContent:'Metin yaz',onclick:()=>metinYaz(h)}),
@@ -221,7 +223,7 @@ new ResizeObserver(mSig).observe($('bn'))
 const hrYaz=()=>{$('hr').textContent=MN.ac?'Hareketi durdur':'Hareketi başlat'};hrYaz();$('hr').onclick=()=>{MN.ac=!MN.ac;try{localStorage.hareket=MN.ac?1:0}catch{};hrYaz()}
 addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&scrollY<innerHeight*.6&&!e.target.closest?.('input,select,textarea')){e.preventDefault();mGit(MN.i+d)}})
 for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{masa=null;sec(b.dataset.s)}
-const kaydir=e=>e.scrollIntoView({behavior:MN.ac?'smooth':'instant',block:'start'});$('g-haber').onclick=()=>{if(sekme==='uzun')sec(MN.p||'haber');kaydir($('mans'))};$('g-mac').onclick=()=>kaydir($('maclar'));$('g-yatay').onclick=()=>{sec('uzun');kaydir($('list'))}
+const kaydir=e=>e.scrollIntoView({behavior:MN.ac?'smooth':'instant',block:'start'});$('g-haber').onclick=()=>{if(sekme==='uzun')sec(MN.p||'haber');kaydir($(sekme==='x'?'mans':'list'))};$('g-mac').onclick=()=>kaydir($('maclar'));$('g-yatay').onclick=()=>{sec('uzun');kaydir($('list'))}
 /* manşet: kaydır, numaraya bas ya da ok tuşu; kendiliğinden de ilerler. Seçili haber yeniden çizimde korunur */
 const MAN={id:null,dur:localStorage.manset!=='1',bekle:false}
 function manset(hs){
