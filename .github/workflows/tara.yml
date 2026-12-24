@@ -1,6 +1,6 @@
 name: tara
 on:
-  schedule: [{cron: "7,22,37,52 * * * *"}]
+  schedule: [{cron: "11,26,41,56 * * * *"}]
   workflow_dispatch:
   push: {branches: [main]}
 permissions: {contents: read, pages: write, id-token: write, actions: write}
