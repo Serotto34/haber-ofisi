@@ -17,7 +17,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - uses: actions/cache/restore@v4
         with: {path: veri, key: "veri-${{ github.run_id }}", restore-keys: veri-}
-      - run: python tara.py test && python uret.py
+      - run: python tara.py test && python mac.py test && python yatay.py test && python uret.py
       - uses: actions/cache/save@v4
         with: {path: veri, key: "veri-${{ github.run_id }}"}
       - uses: actions/upload-pages-artifact@v3
