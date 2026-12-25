@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0f0c17;--ink:#f4f1fa;--soft:#b3abc6;--line:#332b47;--act:#c08cff;--on:#170a2b;--panel:#1c1629;--iki:#ffc94d;--iyi:#6ee7a0;--red:#ff7a80}
+:root{color-scheme:dark;--bg:#0f0c17;--ink:#f4f1fa;--soft:#b3abc6;--line:#332b47;--act:#c08cff;--on:#170a2b;--panel:#1c1629;--iki:#ffc94d;--iyi:#6ee7a0;--red:#ff7a80;--hov:#33264f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.1;margin:0;overflow-wrap:anywhere}
@@ -18,7 +18,7 @@ header{border-bottom:1px solid var(--line)}header h1{font-size:28px}header h1 a{
 #bul{position:relative;flex:1 1 280px}
 input[type=search],input[type=number],select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;width:100%}
 #oner{position:absolute;z-index:9;inset:calc(100% + 4px) 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:380px}
-#oner button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:44px}#oner button:hover,#oner button:focus{background:#33264f}#oner small{color:var(--soft);display:block}
+#oner button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:44px}#oner button:hover,#oner button:focus{background:var(--hov)}#oner small{color:var(--soft);display:block}
 main{padding-block:22px 60px;display:grid;gap:22px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{font-size:14px;color:var(--soft);display:grid;gap:4px;flex:1 1 150px}
 .b{min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:0 14px;font-weight:600}.b[aria-pressed=true],.b[aria-selected=true],.b.p{background:var(--act);color:var(--on);border-color:var(--act)}.b:disabled{opacity:.5}
@@ -32,12 +32,12 @@ tr.t{cursor:pointer}tr.t:hover{background:var(--panel)}td button.l{border:0;back
 .st{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0 22px}.st div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}.st b{font-variant-numeric:tabular-nums}
 svg{display:block;width:100%;height:auto}svg text{font-family:"Sofia Sans",sans-serif;fill:var(--ink)}
 #cim{border-radius:10px;overflow:hidden}
-.ak{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}.ak button{display:grid;grid-template-columns:42px 12px minmax(0,1fr);gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:8px 12px;min-height:44px}.ak button[aria-pressed=true]{background:#3a2a5c}.ak i{width:11px;height:11px;border-radius:50%}
+.ak{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}.ak button{display:grid;grid-template-columns:42px 12px minmax(0,1fr);gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:8px 12px;min-height:44px}.ak button[aria-pressed=true]{background:var(--hov)}.ak i{width:11px;height:11px;border-radius:50%}
 .not{background:var(--panel);border-radius:10px;padding:12px 16px}
 .W{color:var(--iyi)}.L{color:var(--red)}.D{color:var(--soft)}
 footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--soft);font-size:15px}
-</style></head><body>
-<header><div class="w"><h1><a href="#">Oyuncu analiz</a></h1><div id="bul"><input type="search" id="q" autocomplete="off" placeholder="Oyuncu ara: Arda Güler, Osimhen…" aria-label="Oyuncu ara"><div id="oner" hidden></div></div><a href="./">Haber ofisi</a></div></header>
+body{zoom:var(--z,1)}.ev{display:inline-flex;align-items:center;min-height:44px}.ev img{width:42px;height:42px;object-fit:contain}</style><script src="tema.js"></script></head><body>
+<header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.png" alt=""></a><h1><a href="#">Oyuncu analiz</a></h1><div id="bul"><input type="search" id="q" autocomplete="off" placeholder="Oyuncu ara: Arda Güler, Osimhen…" aria-label="Oyuncu ara"><div id="oner" hidden></div></div><a href="./">Haber ofisi</a></div></header>
 <main class="w" id="ana"><p class="soft">Oyuncu havuzu yükleniyor…</p></main>
 <footer><div class="w"><p>Veriler ESPN'in herkese açık maç verisinden canlı okunur. Yüzdelik, oyuncunun aynı ligde aynı mevkideki oyuncuların yüzde kaçından iyi olduğunu gösterir. Süper Lig maçlarında aksiyonların sahadaki yeri yayınlanmıyor; Avrupa kupaları ve 5 büyük ligde var.</p></div></footer>
 <script type="module">{
@@ -93,8 +93,8 @@ function kesfet(){const h=H[F.l];if(!h)return $('ana').replaceChildren(hataKutu(
 /* radar */
 function radar(ek,ikinci){const n=ek.length,R=150,X=(i,r)=>Math.sin(i/n*2*Math.PI)*r,Y=(i,r)=>-Math.cos(i/n*2*Math.PI)*r,cok=f=>ek.map((e,i)=>{const r=f(e,i);return X(i,r).toFixed(1)+','+Y(i,r).toFixed(1)}).join(' ')
  const etiket=(e,i)=>{const p=e.ad.split(' '),s=[];for(const w of p)if(s.length&&(s[s.length-1]+' '+w).length<15)s[s.length-1]+=' '+w;else s.push(w);const x=X(i,R+16),y=Y(i,R+16),a=Math.abs(x)<20?'middle':x>0?'start':'end';return V('text',{x,y:y+(y>40?8:y<-40?-(s.length-1)*13:-(s.length-1)*6),'text-anchor':a,'font-size':13},s.map((t,j)=>{const q=V('tspan',{x,dy:j?14:4});q.textContent=t;return q}))}
- const r=y=>12+y/100*(R-12);return V('svg',{viewBox:'-265 -200 530 400',role:'img','aria-label':'Radar: '+ek.map(e=>`${e.ad} ${e.y}`).join(', ')},[25,50,75,100].map(y=>V('polygon',{points:cok(()=>r(y)),fill:'none',stroke:'#4a3f66','stroke-width':1})),ek.map((_,i)=>V('line',{x1:0,y1:0,x2:X(i,R),y2:Y(i,R),stroke:'#332b47'})),
-  V('polygon',{points:cok(e=>r(e.y)),fill:'#c08cff55',stroke:'#c08cff','stroke-width':2.5}),ikinci?V('polygon',{points:cok((_,i)=>r(ikinci[i])),fill:'#ffc94d33',stroke:'#ffc94d','stroke-width':2.5}):null,ek.map((e,i)=>V('circle',{cx:X(i,r(e.y)),cy:Y(i,r(e.y)),r:3.5,fill:'#fff'})),ek.map(etiket))}
+ const r=y=>12+y/100*(R-12);return V('svg',{viewBox:'-265 -200 530 400',role:'img','aria-label':'Radar: '+ek.map(e=>`${e.ad} ${e.y}`).join(', ')},[25,50,75,100].map(y=>V('polygon',{points:cok(()=>r(y)),fill:'none',stroke:'var(--line)','stroke-width':1})),ek.map((_,i)=>V('line',{x1:0,y1:0,x2:X(i,R),y2:Y(i,R),stroke:'#332b47'})),
+  V('polygon',{points:cok(e=>r(e.y)),fill:'color-mix(in srgb,var(--act) 33%,transparent)',stroke:'var(--act)','stroke-width':2.5}),ikinci?V('polygon',{points:cok((_,i)=>r(ikinci[i])),fill:'color-mix(in srgb,var(--iki) 20%,transparent)',stroke:'var(--iki)','stroke-width':2.5}):null,ek.map((e,i)=>V('circle',{cx:X(i,r(e.y)),cy:Y(i,r(e.y)),r:3.5,fill:'#fff'})),ek.map(etiket))}
 const renk=y=>y>=75?'var(--iyi)':y>=40?'var(--act)':y>=20?'var(--iki)':'var(--red)'
 function benzer(o,ek){if(ek.length<6||o.lig.startsWith('uefa'))return[];const l=[];for(const g of Object.keys(H).filter(g=>!g.startsWith('uefa')&&ek.every(e=>H[g].var(e.k))))for(const x of akran(g,o.poz)){if(x.id===o.id)continue;let t=0,n=0;for(const e of ek){const y=yuzde(e.k,x);if(y!=null){t+=(y-e.y)**2;n++}}if(n===ek.length)l.push({x,b:100-Math.sqrt(t/n)})}return l.sort((a,b)=>b.b-a.b).slice(0,8)}
 

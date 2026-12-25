@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#150a30;--ink:#fbf8ff;--soft:#c9bce6;--line:#46327f;--act:#c08cff;--on:#1a0838;--panel:#25144f;--star:#ffc94d;--red:#ff7a80}
+:root{color-scheme:dark;--bg:#150a30;--ink:#fbf8ff;--soft:#c9bce6;--line:#46327f;--act:#c08cff;--on:#1a0838;--panel:#25144f;--star:#ffc94d;--red:#ff7a80;--bg2:#1d0f42;--pan2:#2c1763;--hov:#43258f;--s1:#3b1c80;--s2:#432190}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
@@ -16,19 +16,19 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .w{max-width:1280px;margin:auto;padding-inline:max(16px,3vw)}
 /* stadyum ofisi */
-#kat{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:linear-gradient(#1d0f42,#3a2a66);--en:min(94%,1240px,max(560px,(100svh - 400px)*16/9))}
+#kat{position:relative;min-height:calc(100svh/var(--z,1));display:flex;flex-direction:column;align-items:center;overflow:hidden;background:linear-gradient(var(--bg2),var(--hov));--en:min(94%,1240px,max(560px,(100svh/var(--z,1) - 400px)*16/9))}
 #kat canvas{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}#kat>:not(canvas){position:relative;z-index:1}#kat>.gizle{position:absolute}
 #kat :focus-visible{outline-color:#fff}.gizle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#ust{align-self:stretch;padding:12px max(16px,3vw);display:flex;gap:2px 22px;align-items:center;flex-wrap:wrap;background:linear-gradient(#150a30e0,#150a3000)}#ust img{width:46px;height:46px;object-fit:contain}
+#ust{align-self:stretch;padding:12px max(16px,3vw);display:flex;gap:2px 22px;align-items:center;flex-wrap:wrap;background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),transparent)}#ust img{width:46px;height:46px;object-fit:contain}
 #ust nav{display:flex;gap:2px 20px;flex-wrap:wrap}#ust nav>*{min-height:44px;display:inline-flex;align-items:center;border:0;background:none;padding:0;text-decoration:none;font-weight:600;font-size:17px;white-space:nowrap;color:inherit}
-.se{margin-left:auto;display:flex;background:#150a30d9;border-radius:12px;padding:4px}.se button{border:0;background:none;border-radius:9px;min-height:44px;padding:0 16px;font-weight:600}.se button[aria-pressed=true]{background:var(--act);color:var(--on)}
+.se{margin-left:auto;display:flex;background:color-mix(in srgb,var(--bg) 85%,transparent);border-radius:12px;padding:4px}.se button{border:0;background:none;border-radius:9px;min-height:44px;padding:0 16px;font-weight:600}.se button[aria-pressed=true]{background:var(--act);color:var(--on)}
 /* geçişte efekt yok: resim ve başlık aynı anda değişir */
-#bn{flex:none;width:var(--en);aspect-ratio:16/9;container-type:size;border-radius:14px 14px 0 0;overflow:hidden;background:#2c1763;color:#fff;text-decoration:none;touch-action:pan-y;user-select:none;-webkit-user-drag:none}#bn img{display:block;width:100%;height:100%;object-fit:cover}
-#bn>span{position:absolute;inset:auto 0 0;display:block;padding:14cqh 3.4cqw 3.6cqh;background:linear-gradient(#12062b00,#12062bd9 45%,#12062bf5)}
+#bn{flex:none;width:var(--en);aspect-ratio:16/9;container-type:size;border-radius:14px 14px 0 0;overflow:hidden;background:var(--pan2);color:#fff;text-decoration:none;touch-action:pan-y;user-select:none;-webkit-user-drag:none}#bn img{display:block;width:100%;height:100%;object-fit:cover}
+#bn>span{position:absolute;inset:auto 0 0;display:block;padding:14cqh 3.4cqw 3.6cqh;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 85%,transparent) 45%,color-mix(in srgb,var(--bg) 96%,transparent))}
 #bn b{display:block;font:800 5.4cqw/1.04 "Sofia Sans Condensed","Arial Narrow",sans-serif;text-wrap:balance}#bn small{display:block;font-size:clamp(13px,1.9cqw,18px);line-height:1.3;color:#e3d8fa;margin-top:5px}
-#is{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:var(--en);margin-top:10px}#is .do{margin:0;gap:8px}#is .b{color:var(--ink);min-height:46px;border-radius:11px;border:0;padding:0 18px;font-weight:700;background:#2c1763;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}#is .b:hover{background:#43258f}#is #ac{background:var(--act);color:var(--on)}
-#no{display:grid;grid-template-columns:repeat(var(--n,20),minmax(0,1fr));gap:3px;background:#150a30;border-radius:0 0 14px 14px;padding:4px;width:var(--en)}#no button{height:44px;border:0;border-radius:7px;background:none;padding:0;font-weight:700;color:#e3d8fa;font-variant-numeric:tabular-nums}#no button[aria-current=true]{background:var(--act);color:var(--on)}
-#stat{flex:1 0 230px;align-self:stretch;display:flex;align-items:end;justify-content:end;padding:12px}#hr{min-height:44px;border-radius:10px;border:0;background:#150a30c9;padding:0 14px;font-size:15px}
+#is{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:var(--en);margin-top:10px}#is .do{margin:0;gap:8px}#is .b{color:var(--ink);min-height:46px;border-radius:11px;border:0;padding:0 18px;font-weight:700;background:var(--pan2);display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}#is .b:hover{background:var(--hov)}#is #ac{background:var(--act);color:var(--on)}
+#no{display:grid;grid-template-columns:repeat(var(--n,20),minmax(0,1fr));gap:3px;background:var(--bg);border-radius:0 0 14px 14px;padding:4px;width:var(--en)}#no button{height:44px;border:0;border-radius:7px;background:none;padding:0;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}#no button[aria-current=true]{background:var(--act);color:var(--on)}
+#stat{flex:1 0 230px;align-self:stretch;display:flex;align-items:end;justify-content:end;padding:12px}#hr{min-height:44px;border-radius:10px;border:0;background:color-mix(in srgb,var(--bg) 79%,transparent);padding:0 14px;font-size:15px}
 @media(max-width:700px){#ust img{display:none}#ust nav{gap:2px 15px}#ust nav>*{font-size:15px}.se{margin:0;width:100%}.se button{flex:1}#no{grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}#is{gap:6px}#is .do{gap:6px}#is .b{padding:0 12px;font-size:15px}}
 /* yöneticiye yaz */
 #sor{flex:1 1 340px}#sor form{display:flex;gap:6px}#sor input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}#cevap{background:var(--panel);border-radius:10px;padding:10px 14px;margin-bottom:8px;max-height:200px;overflow:auto;white-space:pre-line}
@@ -49,11 +49,11 @@ input[type=search]{flex:1 1 150px}
 #mod button{border:0;border-radius:9px;background:none;min-height:44px;padding:0 18px;font-weight:700;font-size:18px;color:var(--soft)}
 #mod button[aria-selected=true]{background:var(--act);color:var(--on)}
 /* maçlar */
-#maclar{margin-top:22px;padding-block:26px 30px;background:repeating-linear-gradient(90deg,#3b1c80 0 9vw,#432190 9vw 18vw);scroll-margin-top:190px}#list,#mans{scroll-margin-top:190px}
+#maclar{margin-top:22px;padding-block:26px 30px;background:repeating-linear-gradient(90deg,var(--s1) 0 9vw,var(--s2) 9vw 18vw);scroll-margin-top:190px}#list,#mans{scroll-margin-top:190px}
 .mb{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.mb h2{font-size:24px}
 .mk{font-size:19px;margin:14px 0 8px}.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ma{color:inherit;text-decoration:none;background:#1b0d3f8c;border-radius:10px;padding:10px 12px;display:grid;gap:5px}
-.ma small{font-size:14px;color:#e3d8fa}#mh,#mlig{background:#1b0d3f;border-color:#6b4bb8}.ma small b{color:var(--ink)}
+.ma{color:inherit;text-decoration:none;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:10px;padding:10px 12px;display:grid;gap:5px}
+.ma small{font-size:14px;color:var(--soft)}#mh,#mlig{background:var(--bg);border-color:var(--line)}.ma small b{color:var(--ink)}
 .ta{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;font-weight:600;line-height:1.2}.ta img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
 #mh{margin-top:12px}
 /* haberler */
@@ -107,11 +107,12 @@ footer p{max-width:80ch}
 @media(max-width:900px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.kisa{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){#bar{position:static}.g{grid-template-columns:minmax(0,1fr)}.c.buyuk{display:flex}.c.buyuk .do{align-self:auto}.tab{font-size:17px;margin-right:12px}#maclar,#list,#mans{scroll-margin-top:0}}
 @media(prefers-reduced-motion:no-preference){.f img{animation:ac .3s ease-out}@keyframes ac{from{opacity:0}}}
-</style>
+.ev{display:inline-flex;align-items:center}</style>
+<script src="tema.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js"}}</script>
 </head><body>
 <section id="kat" aria-label="Manşet"><h1 class="gizle">Serotto haber ofisi</h1>
-<div id="ust"><img src="logo.png" alt=""><nav aria-label="Bölümler"><button type="button" id="g-haber">Haberler</button><button type="button" id="g-mac">Maçlar</button><button type="button" id="g-yatay">Yatay Video</button><a href="takip.html">Maç Takip</a><a href="oyuncu.html">Oyuncu Analiz</a></nav><div class="se" role="group" aria-label="Manşet kaynağı"><button type="button" data-s="haber">Haber siteleri</button><button type="button" data-s="x">X masası</button></div></div>
+<div id="ust"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.png" alt=""></a><nav aria-label="Bölümler"><button type="button" id="g-haber">Haberler</button><button type="button" id="g-mac">Maçlar</button><button type="button" id="g-yatay">Yatay Video</button><a href="takip.html">Maç Takip</a><a href="oyuncu.html">Oyuncu Analiz</a></nav><div class="se" role="group" aria-label="Manşet kaynağı"><button type="button" data-s="haber">Haber siteleri</button><button type="button" data-s="x">X masası</button></div></div>
 <a id="bn" target="_blank" rel="noopener" draggable="false"><img id="bi" alt=""><span><b id="bb">Stat açılıyor…</b><small id="bk"></small></span></a>
 <div id="no" role="group" aria-label="20 manşet"></div>
 <div id="is"><a class="b" id="ac" target="_blank" rel="noopener">Habere git</a><div class="do" id="dg"></div></div>
@@ -356,6 +357,12 @@ function oyna(t){oturan.forEach((a,n)=>{a.kl.rotation.x=-1.12+Math.sin(t*9+n)*.0
 /* kadraj: kale ve Serotto masası sayfanın alt şeridine (#stat) oturur, kamera hiç oynamaz */
 const UZ=26,KY=7;let kirli=true,son=0,zmn=2;cam.position.set(0,KY,2)
 function boy(){const W=$('kat').clientWidth,H=$('kat').clientHeight,A=$('stat').offsetHeight,olc=A*.145;r.setSize(W,H,false);cam.fov=2*Math.atan(H/olc/2/UZ)*180/Math.PI;cam.aspect=W/H;cam.setViewOffset(W,H,0,H/2-(H-A*.88-4.5*olc),W,H);cam.updateProjectionMatrix();kirli=true}
+/* tema: gölgelendiricinin sonunda yalnız mor tonlar seçilen renge döner; ten, ahşap ve çim aynı kalır */
+const ton={value:new T.Vector4()},boya=()=>{const h=window.Tema?.ton;if(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),a=Math.min(...c),b=Math.max(...c);ton.value.set(...c.map(x=>(x-a)/(b-a||1)),1)}else ton.value.w=0;S.background.set(h?koyult(h,.24):'#1d0f42');S.fog.color.set(h?koyult(h,.34):'#2f1a68');kirli=true}
+const koyult=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')
+S.traverse(o=>{for(const m of[o.material].flat())if(m&&m.map!==logo&&!EK.has(m.map)){m.onBeforeCompile=sh=>{sh.uniforms.uTon=ton;sh.fragmentShader='uniform vec4 uTon;\n'+sh.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+{vec3 c=gl_FragColor.rgb;float a=min(c.r,min(c.g,c.b)),b=max(c.r,max(c.g,c.b)),w=uTon.w*smoothstep(.02,.16,(c.b-c.g)/max(b,.001))*step(c.r*.72,c.b);vec3 y=a+(b-a)*uTon.rgb;const vec3 L=vec3(.299,.587,.114);y*=min(1.5,dot(c,L)/max(dot(y,L),.001));gl_FragColor.rgb=mix(c,y,w);}`)}}})
+boya();addEventListener('tema',boya)
 boy();const go=new ResizeObserver(boy);go.observe($('kat'));go.observe($('stat'))
 r.setAnimationLoop(t=>{if(t-son<32||!MN.ac&&!kirli||scrollY>$('kat').clientHeight)return;zmn+=MN.ac?Math.min((t-son)/1000,.1):0;son=t;kirli=false;oyna(zmn);r.render(S,cam)})}
 kur3b().catch(e=>{console.error(e);$('kat').querySelector('canvas')?.remove()});document.fonts.ready.then(mSig)
