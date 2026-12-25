@@ -93,5 +93,7 @@ export function takimRenk(ev,dep,acik=false){const z=acik?.8:.035,h6=x=>/^[0-9a-
  /* rengi zeminden ayrılana kadar beyaza ya da siyaha yaklaştırır, tonu kalır */
  const ac=h=>{let k=kan(h);for(let i=0;i<20&&!uygun(h);i++){k=k.map(x=>Math.round(x+((acik?0:255)-x)*.12));h=k.map(x=>x.toString(16).padStart(2,'0')).join('')}return h}
  const aday=t=>{const l=[t?.color,t?.alternateColor].filter(h6);return[...l.filter(uygun),...l.map(ac)]}
- const a=aday(ev)[0]||(acik?'0b63b0':'5fc8ff'),b=aday(dep).find(x=>uzak(x,a))||[acik?'8a5400':'ffc94d',acik?'0b63b0':'5fc8ff'].find(x=>uzak(x,a)),on=h=>isik(h)>.18?'#101010':'#ffffff'
- return[a,b].map(h=>['#'+h,on(h)])}
+ const a=aday(ev)[0]||(acik?'0b63b0':'5fc8ff'),b=aday(dep).find(x=>uzak(x,a))||[acik?'8a5400':'ffc94d',acik?'0b63b0':'5fc8ff'].find(x=>uzak(x,a))
+ return[a,b].map(h=>['#'+h,onRenk('#'+h)])}
+/* zemin rengine göre okunan yazı rengi */
+export const onRenk=h=>isik(h.replace('#',''))>.18?'#101010':'#ffffff'

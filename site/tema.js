@@ -4,8 +4,8 @@
 const R={
  mor:{ad:'Serotto moru',a:305,ac:.17,z:293,zc:1},
  mavi:{ad:'Şampiyonlar Ligi',a:232,ac:.1,z:276,zc:1.1,desen:'yildiz'},
- superlig:{ad:'Süper Lig',a:250,ac:.15,z:255,zc:1},
- turuncu:{ad:'Avrupa Ligi',a:52,ac:.18,z:45,zc:.5,desen:'serit'},
+ superlig:{ad:'Süper Lig',a:250,ac:.15,z:255,zc:1,desen:'superlig'},
+ turuncu:{ad:'Avrupa Ligi',a:52,ac:.18,z:45,zc:.5,desen:'avrupa'},
  yesil:{ad:'Konferans Ligi',a:150,ac:.19,z:160,zc:.5,desen:'serit'},
  kirmizi:{ad:'Kırmızı',a:24,ac:.19,z:18,zc:.6},
  pembe:{ad:'Premier Lig',a:350,ac:.2,z:318,zc:.95},
