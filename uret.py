@@ -1,13 +1,13 @@
 """Siteleri tarar, public/ klasörünü yazar. GitHub Actions çalıştırır."""
 import base64, json, shutil, sys
 from pathlib import Path
-import fotmob, gorsel, kupa, mac, oyuncular, tara, tm, yatay
+import fotmob, gorsel, kariyer, kupa, mac, oyuncular, tara, tm, yatay
 import x as xm
 
 sys.stdout.reconfigure(encoding="utf-8")
 K = Path(__file__).parent
 P = K / "public"
-for m in (mac, yatay, tm, oyuncular, kupa, fotmob):    # yan bölümler bozulursa haberler yine çıksın
+for m in (mac, yatay, tm, oyuncular, kupa, fotmob, kariyer):    # yan bölümler bozulursa haberler yine çıksın
     try: m.main()
     except Exception as x: print(m.__name__, "hata:", repr(x)[:200])
 tara.main(); gorsel.temizle()
@@ -36,6 +36,7 @@ for f in tara.VERI.glob("lig-*.json"): shutil.copy(f, P / f.name)
 if tm.hazir(): shutil.copytree(tm.D, P / "tm")
 if (tara.VERI / "foto.json").exists(): shutil.copy(tara.VERI / "foto.json", P / "foto.json")
 if (fotmob.D / "dizin.json").exists(): shutil.copytree(fotmob.D, P / "fotmob", ignore=shutil.ignore_patterns("durum.json"))
+if (kariyer.D / "durum.json").exists(): shutil.copytree(kariyer.D, P / "kariyer", ignore=shutil.ignore_patterns("durum.json"))
 if (kupa.D / "liste.json").exists(): shutil.copytree(kupa.D, P / "kupa")
 for i, h in enumerate(p["haberler"]):
     h["pk"] = f"h{i // 10}" if h.pop("gor") else ""
