@@ -26,14 +26,17 @@ const ton=hex=>{const[r,g,b]=[1,3,5].map(i=>{const x=parseInt(hex.slice(i,i+2),1
 
 /* bir temanın bütün renkleri. Açıklıklar sabit olduğu için yazı her tonda okunur */
 function palet(t,gor){const z=(L,C)=>lch(L,C*t.zc,t.z),sicak=t.a>30&&t.a<125
- if(gor==='acik')return{bg:z(.975,.012),bg2:z(.93,.03),panel:z(.93,.03),pan2:z(.9,.045),hov:z(.86,.06),s1:z(.91,.04),s2:z(.89,.05),line:z(.76,.06),soft:z(.42,.06),ink:z(.2,.05),act:lch(.47,t.ac+.03,t.a),on:'#ffffff',iki:sicak?'#0b63b0':'#8a5400',star:'#8a5400',iyi:'#0b6b36',canli:'#0b6b36',red:'#b3202b',iyion:'#ffffff',ikion:'#ffffff',cim:'#d3ecd9',cizgi:'#2c6a4599'}
+ if(gor==='acik')return{bg:z(.975,.012),bg2:z(.93,.03),panel:z(.93,.03),pan2:z(.9,.045),hov:z(.86,.06),s1:z(.91,.04),s2:z(.89,.05),line:z(.76,.06),soft:z(.42,.06),ink:z(.2,.05),act:lch(.47,t.ac+.03,t.a),on:'#ffffff',iki:sicak?'#0b63b0':'#8a5400',star:'#8a5400',iyi:'#0b6b36',canli:'#0b6b36',red:'#b3202b',iyion:'#ffffff',ikion:'#ffffff'}
  const s=gor==='siyah'
  return{bg:s?'#000000':z(.18,.075),bg2:s?'#000000':z(.21,.09),panel:s?z(.19,.035):z(.255,.1),pan2:s?z(.24,.05):z(.29,.12),hov:s?z(.31,.07):z(.36,.14),s1:s?z(.16,.03):z(.32,.13),s2:s?z(.19,.035):z(.35,.14),line:s?z(.36,.06):z(.42,.11),soft:z(.82,.05),ink:z(.98,.01),act:lch(.75,t.ac,t.a),on:lch(.18,.06,t.a),iki:sicak?'#7cc4ff':'#ffc94d',star:'#ffc94d',iyi:'#6ee7a0',canli:'#6ee7a0',red:'#ff7a80',iyion:'#062812',ikion:sicak?'#04203a':'#2d1f00'}}
+/* saha: temanın kendi tonunun koyusu ve açığı, istenirse yeşil. Üstündeki beyaz yazı hep okunur */
+function saha(t,gor,yesil){const h=yesil?155:t.z,c=yesil?.085:Math.max(.07,.13*t.zc),k=gor==='siyah'?.05:0,z=(L,C=c)=>lch(L,C,h)
+ return{sh1:z(.36-k),sh2:z(.415-k),shk:z(.24,c*.7),...gor==='acik'?{cim:z(.9,c*.45),cizgi:z(.45)+'99'}:{cim:z(.35-k),cizgi:'#ffffff77'}}}
 const temaAl=(k,ozel)=>{if(k!=='ozel')return R[k]||R.mor;const{h,c}=ton(ozel);return{ad:'Kendi rengim',a:h,ac:Math.min(.2,c),z:h,zc:Math.min(1,c/.12)*(h>30&&h<190?.5:.9)}}
 
-if(typeof document==='undefined'){globalThis.TemaDeneme={R,palet,ligTema,temaAl};return}
+if(typeof document==='undefined'){globalThis.TemaDeneme={R,palet,saha,ligTema,temaAl};return}
 
-const ILK={renk:'mor',ozel:'#ff3d7f',gor:'koyu',boy:100,en:100,dik:100,oto:true},SINIR={en:[60,200],dik:[70,160]},kok=document.documentElement
+const ILK={renk:'mor',ozel:'#ff3d7f',gor:'koyu',boy:100,en:100,dik:100,oto:true,yesil:false},SINIR={en:[60,200],dik:[70,160]},kok=document.documentElement
 const oku=()=>{let s={};try{s=JSON.parse(localStorage.tema||'{}')||{}}catch{}
  s={...ILK,...s.genis&&{en:200},...s};delete s.genis;for(const k in SINIR)s[k]=Math.min(SINIR[k][1],Math.max(SINIR[k][0],+s[k]||100));if(s.renk!=='ozel'&&!R[s.renk])s.renk='mor';if(!/^#[0-9a-f]{6}$/i.test(s.ozel))s.ozel=ILK.ozel;if(!['koyu','siyah','acik'].includes(s.gor))s.gor='koyu';s.boy=Math.min(125,Math.max(85,+s.boy||100));return s}
 let S=oku(),lig=null,ligAd='',yazi=()=>{}
@@ -42,7 +45,7 @@ const DESEN={serit:'repeating-linear-gradient(115deg,transparent 0 46px,color-mi
 const simdi=()=>S.oto&&ligTema(lig)||S.renk
 function uygula(){const k=simdi(),t=temaAl(k,S.ozel),yaz=p=>Object.entries(p).map(([a,b])=>`--${a}:${b}`).join(';'),ayni=k==='mor'&&S.gor==='koyu'
  /* ilk ayarda sayfanın kendi renkleri kalır */
- stil.textContent=`:root{--z:${S.boy/100};--ex:${S.en/100};--dk:${S.dik/100};--desen:${DESEN[t.desen]||'none'};${ayni?'':yaz(palet(t,S.gor))};color-scheme:${S.gor==='acik'?'light':'dark'}!important}`
+ stil.textContent=`:root{--z:${S.boy/100};--ex:${S.en/100};--dk:${S.dik/100};--desen:${DESEN[t.desen]||'none'};${ayni?'':yaz(palet(t,S.gor))};${yaz(saha(t,S.gor,S.yesil))};color-scheme:${S.gor==='acik'?'light':'dark'}!important}`
   +(S.gor==='acik'?`#kat{${yaz(palet(t,'koyu'))};color:var(--ink);color-scheme:dark}`:'')+(S.dik===100?'':'td,.mr>a,.sm,.yd{padding-block:max(1px,calc(8px + (var(--dk) - 1)*24px))!important}.yd{min-height:0!important}')
  kok.dataset.gor=S.gor;kok.dataset.desen=t.desen||'';Tema.ton=k==='mor'?null:lch(.62,Math.max(.1,t.ac),t.a);dispatchEvent(new Event('tema'));yazi()}
 const sakla=()=>{try{localStorage.tema=JSON.stringify(S)}catch{}}
@@ -79,11 +82,12 @@ function kur(){const yer=document.querySelector('#ust')||document.querySelector(
  const ren=(k,t)=>{const q=palet(t,'koyu');return`--k1:${q.act};--k2:${q.hov}`}
  p.innerHTML=`<div class="bs"><h2>Ayarlar</h2><button type="button" class="kp" popovertarget="tema" popovertargetaction="hide" aria-label="Ayarları kapat">✕</button></div><div class="ic">
 <p class="du" role="status"></p>
+<section><h3>Sayfa eni ve boyu</h3>${[['en','En','daralt','genişlet'],['dik','Boy','kısalt','uzat']].map(([k,a,x,y])=>`<div class="ol2"><span>${a}</span><button type="button" data-m="${k}" data-y="-10" aria-label="Sayfayı ${x}" title="Sayfayı ${x}">−</button><output data-o="${k}" aria-live="polite"></output><button type="button" data-m="${k}" data-y="10" aria-label="Sayfayı ${y}" title="Sayfayı ${y}">+</button></div>`).join('')}</section>
 <section><h3>Renk</h3><div class="rk">${Object.entries(R).map(([k,t])=>`<button type="button" data-r="${k}"><i style="${ren(k,t)}"></i>${t.ad}</button>`).join('')}<label data-oz><i></i>Kendi rengim<input type="color" aria-label="Kendi rengini seç"></label></div></section>
 <label class="on"><input type="checkbox" data-a="oto"><span>Maçın ligine göre otomatik<small>Maçı açınca o ligin teması gelir</small></span></label>
 <section><h3>Görünüm</h3><div class="uc"><button type="button" data-g="koyu">Koyu</button><button type="button" data-g="siyah">Siyah</button><button type="button" data-g="acik">Açık</button></div></section>
+<label class="on"><input type="checkbox" data-a="yesil"><span>Yeşil saha<small>Kapalıyken saha sitenin renginde olur</small></span></label>
 <section><h3 id="tema-by">Boyut</h3><div class="by"><input type="range" min="85" max="125" step="5" aria-labelledby="tema-by"><output></output></div></section>
-<section><h3>Sayfa ölçüsü</h3>${[['en','En','daralt','genişlet'],['dik','Boy','kısalt','uzat']].map(([k,a,x,y])=>`<div class="ol2"><span>${a}</span><button type="button" data-m="${k}" data-y="-10" aria-label="Sayfayı ${x}" title="Sayfayı ${x}">−</button><output data-o="${k}" aria-live="polite"></output><button type="button" data-m="${k}" data-y="10" aria-label="Sayfayı ${y}" title="Sayfayı ${y}">+</button></div>`).join('')}</section>
 <button type="button" class="sf">Sıfırla</button></div>`
  document.body.append(p)
  const $=s=>p.querySelector(s),ayar=(o,n)=>{Object.assign(S,o);sakla();uygula();if(n)$('.du').textContent=n}
