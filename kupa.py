@@ -137,6 +137,11 @@ def uzat(m, olay):
         if g[0] != g[1]: m.pop("gec", None)
 
 
+def tamam(e, m):
+    """Kadro ve skordaki bütün goller girilmiş mi"""
+    return bool(e["rosters"] and e["keyEvents"]) and sum(1 for o in e["keyEvents"] if o.get("scoringPlay")) >= m["ev"]["s"] + m["dep"]["s"]
+
+
 def sozluk():
     """Oyuncu adlarındaki kelimelerin doğru yazılışı (yilmaz -> Yılmaz, diogo -> Diogo) ve kelimeden oyuncuya dizin"""
     c = collections.defaultdict(collections.Counter); dizin = collections.defaultdict(list)
@@ -161,13 +166,13 @@ def main():
     if biten(ml) < biten(eski["m"]) or len(ml) > 40 and not biten(ml): return print("kupa sayfası skorsuz geldi, eski liste kalıyor")
     oku, soz, dizin = [], None, None
     # önce yeniler; biten maç bir kez, son 6 saatteki maç her turda, yaklaşan maçın kadrosu son bir saatte okunur.
-    # TFF bazı maçların kadrosunu günler sonra giriyor: boş kalan maç iki hafta boyunca 3 saatte bir yeniden denenir
+    # TFF bazı maçların kadrosunu ya da gollerini günler sonra giriyor: eksik kalan maç iki hafta boyunca 3 saatte bir yeniden denenir
     for m in sorted(ml, key=lambda m: -m["t"]):
         y = D / f"{m['id']}.json"; fark = simdi - m["t"]
         if m["d"][0] == "yok" or fark < -3600: continue
         if y.exists() and fark > 6 * 3600:
             e = json.loads(y.read_text("utf-8"))
-            if e["surum"] == SURUM and e["alindi"] > m["t"] + 6 * 3600 and (e["rosters"] or fark > 14 * 86400 or simdi - e["alindi"] < 3 * 3600): continue
+            if e["surum"] == SURUM and e["alindi"] > m["t"] + 6 * 3600 and (tamam(e, m) or fark > 14 * 86400 or simdi - e["alindi"] < 3 * 3600): continue
         oku.append(m)
     def cek(m):
         try:
@@ -203,6 +208,7 @@ def test():
     u = {"d": ["son", "MS"], "ev": {"id": "a", "s": 1}, "dep": {"id": "b", "s": 1}}; gl = lambda t, d: {"scoringPlay": True, "team": {"id": t}, "clock": {"displayValue": d + "'"}}
     uzat(u, [gl("a", "5"), gl("b", "90+2")]); assert u["d"][1] == "MS"
     uzat(u, [gl("a", "5"), gl("b", "80"), gl("b", "104")]); assert (u["ev"]["s"], u["dep"]["s"], u["d"][1]) == (1, 2, "Uz.")
+    m1 = {"ev": {"s": 1}, "dep": {"s": 0}}; assert tamam({"rosters": [1], "keyEvents": [gl("a", "5")]}, m1) and not tamam({"rosters": [1], "keyEvents": []}, m1) and not tamam({"rosters": [], "keyEvents": [gl("a", "5")]}, m1)
     p = [7, "Ali Can", *[0] * 8, "9.jpg", 0, 0, "Göztepe"]; dz = {"ali": [p], "can": [p]}
     assert foto_bul("Ali Veli Can", "Göztepe", False, dz) == "7-9.jpg" and foto_bul("Ali Can", "Boluspor", False, dz) == "" and foto_bul("Ali Can", "Trabzonspor", True, dz) == "7-9.jpg" and foto_bul("Ali Veli", "Göztepe", True, dz) == ""
     print("kupa testi tamam")

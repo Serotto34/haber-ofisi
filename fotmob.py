@@ -49,6 +49,26 @@ def ozet(p):
             "renk": [[(r.get(m) or {}).get(t) for t in ("home", "away")] for m in ("darkMode", "lightMode")], "ist": ist, "sut": sut, "bas": [[int(x["minute"]), x["value"]] for x in bk]}
 
 
+def kupa_ek(p):
+    """Kupa maçında ESPN yok: diziliş, olaylar, son maçlar ve geçmiş de FotMob'dan alınır. Konum: x soldan sağa, y kaleden ileri."""
+    c, g = p["content"], p["general"]; l, f = c.get("lineup") or {}, c.get("matchFacts") or {}
+    t = [l.get(k) or {} for k in ("homeTeam", "awayTeam")]; o = {"kad": [], "olay": [], "form": [], "gec": []}
+    if l.get("lineupType") == "standard" and all(len(x.get("starters") or []) == 11 for x in t):
+        o["kad"] = [{"d": x.get("formation") or "", "yas": yuv(x.get("averageStarterAge"), 1), "deger": x.get("totalStarterMarketValue"),
+                     "o": [[q["name"], str(q.get("shirtNumber") or ""), *(yuv((q.get("verticalLayout") or {}).get(e) or 0, 3) for e in "xy")] for q in x["starters"]],
+                     "s": [[q["name"], str(q.get("shirtNumber") or "")] for q in x.get("subs") or []]} for x in t]
+    for e in (f.get("events") or {}).get("events") or []:
+        if e.get("isPenaltyShootoutEvent") or not e.get("nameStr"): continue
+        dk = f"{e['time']}" + (f"+{e['overloadTime']}" if e.get("overloadTime") else "")
+        if e["type"] == "Goal":      # kimin hanesine yazıldığı skor değişiminden okunur; kendi kalesine golde de doğru kalır
+            y = 0 if e["newScore"][0] > e["homeScore"] else 1
+            o["olay"].append(["O" if e.get("ownGoal") else "P" if e.get("goalDescriptionKey") == "penalty" or e.get("goalDescription") == "Penalty" else "G", dk, y, e["nameStr"]])
+        elif e["type"] == "Card": o["olay"].append(["Y" if e.get("card") == "Yellow" else "R", dk, 0 if e["isHome"] else 1, e["nameStr"]])
+    o["form"] = [[[an(x["date"]["utcTime"]), x["home"]["name"], x["away"]["name"], x["score"], x["resultString"]] for x in b if x.get("score")] for b in f.get("teamForm") or []]
+    o["gec"] = [[an(x["time"]["utcTime"]), x["home"]["name"], x["away"]["name"], x["status"]["scoreStr"]] for x in (c.get("h2h") or {}).get("matches") or [] if x["status"].get("scoreStr") and an(x["time"]["utcTime"]) < an(g["matchTimeUTCDate"])][:6]
+    return o
+
+
 def main():
     D.mkdir(parents=True, exist_ok=True)
     f = D / "durum.json"; e = json.loads(f.read_text("utf-8")) if f.exists() else {"lig": {}, "mac": {}}
@@ -61,21 +81,22 @@ def main():
         for s, x in lig.items():
             for i, t, u in x["m"]:
                 o = mac.get(str(i)); once = simdi - t
-                if once < 300 or o and (o[4] or simdi - o[5] < (600 if once < 4 * 3600 else 86400)): continue
+                kp = s == "tur.kupa"       # kupada kadro maçtan önce de buradan gelir
+                if once < (-3600 if kp else 300) or o and (o[4] and (o[6] or not kp) or kp and not o[6] and simdi - o[5] < 600 or simdi - o[5] < (600 if once < 4 * 3600 else 6 * 3600 if kp else 86400)): continue
                 is_.append((0 if once < 2 * 86400 else 1 if s.startswith("tur.") else 2, once, i, s, u))
         is_ = sorted(is_)[:TAVAN]
 
         def al(q):
-            _, _, i, s, u = q; o = ozet(sayfa(u.split("#")[0] + f"?matchId={i}")); time.sleep(.5)
-            if o["id"] != i: o = ozet(sayfa(f"/match/{i}"))
-            return i, s, o
+            _, _, i, s, u = q; p = sayfa(u.split("#")[0] + f"?matchId={i}"); time.sleep(.5)
+            if int(p["general"]["matchId"]) != i: p = sayfa(f"/match/{i}")
+            return i, s, {**ozet(p), **(kupa_ek(p) if s == "tur.kupa" else {})}
         with ThreadPoolExecutor(3) as h:
             for q in [h.submit(al, q) for q in is_]:
                 try: i, s, o = q.result()
                 except Kapali: raise
                 except Exception as x: print("fotmob maç hata:", repr(x)[:120]); continue
                 if o["id"] != i: print("fotmob başka maç geldi:", i, o["id"]); continue
-                var = bool(o["ist"] or o["sut"]); mac[str(i)] = [s, o["t"], *o["ad"], o["son"], o["z"], var]
+                var = bool(o["ist"] or o["sut"] or o.get("kad")); mac[str(i)] = [s, o["t"], *o["ad"], o["son"], o["z"], var]
                 if var: yaz(D / f"{i}.json", o)
     except Kapali as x: print("fotmob kapalı, eski veri kalıyor:", x)
     yaz(f, e); yaz(D / "dizin.json", {"t": int(simdi), "m": [[int(i), *o[:4]] for i, o in mac.items() if o[6]]})
@@ -90,6 +111,10 @@ def test():
     o = ozet(p); assert o["t"] == 1797177600 and o["ist"] == {0: [["shots", [["total_shots", 15, 12, 1]]]]} and len(o["sut"]) == 2, o
     assert o["sut"][0][:7] == [0, "A B", 45, 2, 93.6, 39.0, .05] and o["sut"][0][12] == "Shot On Target" and o["sut"][1][12] == "Shot Blocked" and o["bas"] == []
     assert ozet({**p, "content": {"stats": None, "shotmap": None}})["ist"] == {}
+    q = {"starters": [{"name": f"A{i}", "shirtNumber": i, "verticalLayout": {"x": .5, "y": .1}} for i in range(11)], "formation": "4-3-3"}
+    e = {"type": "Goal", "time": 90, "overloadTime": 2, "nameStr": "K", "homeScore": 0, "newScore": [0, 1], "isHome": True, "ownGoal": True}
+    k = kupa_ek({"general": p["general"], "content": {"lineup": {"lineupType": "standard", "homeTeam": q, "awayTeam": q}, "matchFacts": {"events": {"events": [e, {"type": "Half", "time": 90}, {**e, "isPenaltyShootoutEvent": True}]}}}})
+    assert k["olay"] == [["O", "90+2", 1, "K"]] and k["kad"][1]["o"][3] == ["A3", "3", .5, .1] and kupa_ek({"general": p["general"], "content": {"lineup": {"lineupType": "predicted", "homeTeam": q, "awayTeam": q}}})["kad"] == []
     print("fotmob testi tamam")
 
 
