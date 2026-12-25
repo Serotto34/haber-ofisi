@@ -50,7 +50,8 @@ def lig_cek(lig):
             if not d.get("minutes"): return None
             return [o["id"], o["displayName"], t["id"], o["position"]["abbreviation"][:1], o.get("age") or 0, [round(d.get(a, 0), 1) for a in ALAN], tm_ozet(o)]
         oy = [x for x in p.map(tek, kadro) if x]
-    return {"t": int(time.time()), "tm": tm.hazir(), "lig": LIG[lig], "yil": yil, "alan": ALAN, "takim": {t["id"]: t["displayName"] for t in takimlar}, "oyuncular": list({o[0]: o for o in oy}.values())}
+    foto = {o["id"]: f"{z[0]}-{z[2]}" for o, _ in kadro if (z := tm_ozet(o)) and z[2]}   # süre almayanlar da: maç kadrosunda yedek görünür
+    return {"t": int(time.time()), "tm": tm.hazir(), "lig": LIG[lig], "yil": yil, "foto": foto, "alan": ALAN, "takim": {t["id"]: t["displayName"] for t in takimlar}, "oyuncular": list({o[0]: o for o in oy}.values())}
 
 
 def main(sure=60):
@@ -58,7 +59,7 @@ def main(sure=60):
     yas = {}
     for l in LIG:
         e = json.loads(f.read_text("utf-8")) if (f := VERI / f"lig-{l}.json").exists() else {"t": 0}
-        yas[l] = 0 if tm.hazir() and not e.get("tm") else e["t"]
+        yas[l] = 0 if tm.hazir() and not e.get("foto") else e["t"]
     for l in sorted(LIG, key=lambda l: yas[l]):
         if time.time() - yas[l] < 20 * 3600 or time.time() - bas > sure: break
         try:
@@ -67,6 +68,12 @@ def main(sure=60):
             (VERI / f"lig-{l}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), "utf-8")
             print(l, len(d["oyuncular"]), "oyuncu", round(time.time() - bas), "sn")
         except Exception as x: print(l, "hata:", repr(x)[:150])
+    # Maç Takip bütün liglerin fotoğraflarını tek küçük dosyadan okur
+    foto = {}
+    for l in LIG:
+        if (f := VERI / f"lig-{l}.json").exists():
+            e = json.loads(f.read_text("utf-8")); foto |= e.get("foto") or {o[0]: f"{o[6][0]}-{o[6][2]}" for o in e["oyuncular"] if len(o) > 6 and o[6] and o[6][2]}
+    if foto: (VERI / "foto.json").write_text(json.dumps(foto, separators=(",", ":")), "utf-8")
 
 
 if __name__ == "__main__":

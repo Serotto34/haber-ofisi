@@ -5,10 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import requests
+import tm
 
 D = Path(__file__).parent / "veri" / "kupa"
 U = "https://www.tff.org/default.aspx?pageID="
-SURUM = 1                                      # biçim değişince artır: maç dosyaları yeniden yazılır
+SURUM = 4                                      # biçim değişince artır: maç dosyaları yeniden yazılır
 TSI = timezone(timedelta(hours=3))
 AYLAR = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 # TFF kulüp no: (ESPN takım no, ad). Arma ve takım sayfası ESPN numarasıyla açılır
@@ -82,7 +83,15 @@ def liste(s, simdi):
     return m
 
 
-def ozet(s, m, soz):
+def foto_bul(ad, kulup_ad, buyuk, dizin):
+    """TFF oyuncusunun Transfermarkt fotoğrafı. TFF doğum günü yazmıyor: kulüp de tutmalı, ya da Süper Lig takımında o adı taşıyan tek kişi olmalı"""
+    k = tm.kelime(ad); l = {p[0]: p for w in k for p in dizin.get(w, []) if len(tm.kelime(p[1])) > 1 and tm.kelime(p[1]) <= k}.values()
+    ayni = [p for p in l if tm.kelime(p[13] or "") & tm.kelime(kulup_ad)]
+    p = ayni[0] if len(ayni) == 1 else next(iter(l)) if buyuk and len(l) == 1 else None
+    return f"{p[0]}-{p[10]}" if p and p[10] else ""
+
+
+def ozet(s, m, soz, dizin={}):
     ev, dep = m["ev"], m["dep"]
     ic = lambda no, ad: [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(rf'grdTakim{no}_{ad}"[^>]*>(.*?)</(?:a|span)>', s, re.S)]
     dk = lambda x: (re.search(r"\d+(?:\+\d+)?", x) or [""])[0]
@@ -109,7 +118,7 @@ def ozet(s, m, soz):
         for b in ("Kadrolar", "Yedekler"):
             for n, a in zip(ic(no, rf"rpt{b}_ctl\d+_formaNo"), ic(no, rf"rpt{b}_ctl\d+_lnkOyuncu")):
                 a = ad(a); d = gir.get(a) or cik.get(a)
-                oy.append({"starter": b == "Kadrolar", "subbedIn": a in gir, "jersey": n.strip("."), "athlete": {"id": f"k{no}-{len(oy)}", "displayName": a, "shortName": a.split()[-1]},
+                oy.append({"starter": b == "Kadrolar", "subbedIn": a in gir, "jersey": n.strip("."), "athlete": {"id": f"k{no}-{len(oy)}", "displayName": a, "shortName": a.split()[-1], "f": foto_bul(a, k["ad"], k["id"][0] != "k", dizin)},
                            "stats": [{"name": "totalGoals", "value": gol[a]}] + ([{"name": kart[a], "value": 1}] if a in kart else []), "plays": [{"substitution": True, "clock": {"displayValue": d + "'"}}] if d else []})
         kadro.append({"homeAway": "home" if no == 1 else "away", "team": {"id": k["id"], "displayName": k["ad"]}, "hoca": ad((ic(no, r"rptTeknikKadro_ctl\d+_lnkTeknikSorumlu") or [""])[0]), "roster": oy})
     sira = lambda o: [int(x) for x in (o["clock"]["displayValue"].strip("'") or "0").split("+")]
@@ -129,12 +138,14 @@ def uzat(m, olay):
 
 
 def sozluk():
-    """Oyuncu adlarındaki kelimelerin doğru yazılışı: yilmaz -> Yılmaz, diogo -> Diogo"""
-    c = collections.defaultdict(collections.Counter)
+    """Oyuncu adlarındaki kelimelerin doğru yazılışı (yilmaz -> Yılmaz, diogo -> Diogo) ve kelimeden oyuncuya dizin"""
+    c = collections.defaultdict(collections.Counter); dizin = collections.defaultdict(list)
     for f in (D.parent / "tm").glob("d-*.json"):
         for o in json.loads(f.read_text("utf-8"))["o"]:
             for w in re.findall(r"[^\W\d_]+", o[1]): c[sade(w)][w] += 1
-    return {k: v.most_common(1)[0][0] for k, v in c.items()}
+            for w in tm.kelime(o[1]): dizin[w].append(o)
+    # veri setinde bazı Türk adları "Firat" diye geçiyor: ı'lı yazılış varsa o doğrudur
+    return {k: next((w for w, _ in v.most_common() if "ı" in w), v.most_common(1)[0][0]) for k, v in c.items()} | {"firat": "Fırat", "tatli": "Tatlı"}, dizin
 
 
 def main():
@@ -142,10 +153,13 @@ def main():
     eski = json.loads(f.read_text("utf-8")) if f.exists() else {"t": 0, "m": [], "surum": 0}
     yakin = any(-3600 < simdi - m["t"] < 4 * 3600 for m in eski["m"])
     bekleyen = lambda m: m["d"][0] in ("canli", "son") and not (D / f"{m['id']}.json").exists()
-    if eski["surum"] == SURUM and simdi - eski["t"] < (600 if yakin else 3 * 3600) and not any(map(bekleyen, eski["m"])): return print("kupa taze")
+    if eski["surum"] == SURUM and simdi - eski["t"] < (600 if yakin else 3 * 3600) and not eski.get("eksik") and not any(map(bekleyen, eski["m"])): return print("kupa taze")
     ml = liste(al(U + "598"), simdi)
     if len(ml) < 10: return print("kupa sayfası okunamadı, eski liste kalıyor")
-    oku, soz = [], None
+    biten = lambda l: sum(m["d"][0] in ("canli", "son") for m in l)
+    # TFF ara sıra sayfayı skorsuz gönderiyor: bilinen sonuçlar silinmez
+    if biten(ml) < biten(eski["m"]) or len(ml) > 40 and not biten(ml): return print("kupa sayfası skorsuz geldi, eski liste kalıyor")
+    oku, soz, dizin = [], None, None
     # önce yeniler; biten maç bir kez, son 6 saatteki maç her turda, yaklaşan maçın kadrosu son bir saatte okunur.
     # TFF bazı maçların kadrosunu günler sonra giriyor: boş kalan maç iki hafta boyunca 3 saatte bir yeniden denenir
     for m in sorted(ml, key=lambda m: -m["t"]):
@@ -157,10 +171,10 @@ def main():
         oku.append(m)
     def cek(m):
         try:
-            (D / f"{m['id']}.json").write_text(json.dumps({"surum": SURUM, "alindi": int(simdi), **ozet(al(f"{U}29&macId={m['id'][1:]}"), m, soz)}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+            (D / f"{m['id']}.json").write_text(json.dumps({"surum": SURUM, "alindi": int(simdi), **ozet(al(f"{U}29&macId={m['id'][1:]}"), m, soz, dizin)}, ensure_ascii=False, separators=(",", ":")), "utf-8")
         except Exception as x: print("kupa maçı alınamadı:", m["id"], repr(x)[:90])
     if oku[:45]:
-        soz = sozluk()
+        soz, dizin = sozluk()
         with ThreadPoolExecutor(4) as p: list(p.map(cek, oku[:45]))
     gol = collections.Counter(); tk = {}; mac = collections.Counter()
     for m in ml:
@@ -172,7 +186,7 @@ def main():
                 if o["starter"] or o["subbedIn"]: mac[k] += 1
                 if g := o["stats"][0]["value"]: gol[k] += g; tk[k] = r["team"]["displayName"]
     kral = [[k[0], k[1], tk[k], mac[k], g] for k, g in sorted(gol.items(), key=lambda x: (-x[1], mac[x[0]], x[0][0]))[:30]]
-    f.write_text(json.dumps({"t": int(simdi), "surum": SURUM, "m": ml, "gol": kral}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    f.write_text(json.dumps({"t": int(simdi), "surum": SURUM, "eksik": len(oku) > 45, "m": ml, "gol": kral}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print("kupa:", len(ml), "maç,", len(oku[:45]), "maç sayfası okundu")
 
 
@@ -189,6 +203,8 @@ def test():
     u = {"d": ["son", "MS"], "ev": {"id": "a", "s": 1}, "dep": {"id": "b", "s": 1}}; gl = lambda t, d: {"scoringPlay": True, "team": {"id": t}, "clock": {"displayValue": d + "'"}}
     uzat(u, [gl("a", "5"), gl("b", "90+2")]); assert u["d"][1] == "MS"
     uzat(u, [gl("a", "5"), gl("b", "80"), gl("b", "104")]); assert (u["ev"]["s"], u["dep"]["s"], u["d"][1]) == (1, 2, "Uz.")
+    p = [7, "Ali Can", *[0] * 8, "9.jpg", 0, 0, "Göztepe"]; dz = {"ali": [p], "can": [p]}
+    assert foto_bul("Ali Veli Can", "Göztepe", False, dz) == "7-9.jpg" and foto_bul("Ali Can", "Boluspor", False, dz) == "" and foto_bul("Ali Can", "Trabzonspor", True, dz) == "7-9.jpg" and foto_bul("Ali Veli", "Göztepe", True, dz) == ""
     print("kupa testi tamam")
 
 

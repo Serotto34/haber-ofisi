@@ -34,6 +34,7 @@ if (tara.VERI / "uzun.json").exists():
     (P / "uzun.json").write_text(json.dumps({"t": u["t"], "liste": u["liste"]}, ensure_ascii=False), "utf-8")
 for f in tara.VERI.glob("lig-*.json"): shutil.copy(f, P / f.name)
 if tm.hazir(): shutil.copytree(tm.D, P / "tm")
+if (tara.VERI / "foto.json").exists(): shutil.copy(tara.VERI / "foto.json", P / "foto.json")
 if (kupa.D / "liste.json").exists(): shutil.copytree(kupa.D, P / "kupa")
 for i, h in enumerate(p["haberler"]):
     h["pk"] = f"h{i // 10}" if h.pop("gor") else ""
