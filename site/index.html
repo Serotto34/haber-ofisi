@@ -155,7 +155,7 @@ function ofis(){
  $('kaynak').replaceChildren(E('option',{value:'',textContent:sekme==='x'?'Tüm X hesapları':'Tüm siteler'}),...l.map(([v,t])=>E('option',{value:v,textContent:t})));$('kaynak').value=masa||''
  zaman()}
 function zaman(){const h=V.haber,x=V.x;if(!h)return;const e=Date.now()/1000-h.t>2.5*3600
- $('son').textContent=(e?'Dikkat, otomatik tarama gecikti. ':'')+`Haber siteleri ${saat(h.t)} (${once(h.t)})`+(x?.t?`, X ${saat(x.t)} (${once(x.t)})`:'')}
+ $('son').textContent=(e?'Dikkat, otomatik tarama gecikti. ':'')+`Haber siteleri ${saat(h.t)} (${once(h.t)})`+(x?.haberler?.length?`, X’teki en yeni gönderi ${once(Math.max(...x.haberler.map(h=>h.son)))}`:'')}
 function takimlar(){$('teams').replaceChildren(...TAKIM.map(t=>{const b=E('button',{type:'button',textContent:t});b.setAttribute('aria-pressed',t===takim);b.onclick=()=>{takim=t;adet=36;try{localStorage.takim=t}catch{};takimlar();liste()};return b}))}
 function sec(s){if(s!==sekme){adet=36;masa=null}sekme=s;const uz=s==='uzun';if(!uz)sonHaber=s;$('m-shorts').setAttribute('aria-selected',!uz);$('m-yatay').setAttribute('aria-selected',uz);$('alt').hidden=uz;for(const x of['haber','x','metin'])$('t-'+x).setAttribute('aria-selected',x===s);$('teams').hidden=$('kaynak').hidden=$('sira').hidden=s==='metin'||uz;$('ara').placeholder=uz?'Uzun videolarda ara':s==='metin'?'Metinlerde ara':s==='x'?'X’te ara':'Haberlerde ara'
  history.replaceState(null,'','#'+Object.keys(HASH).find(k=>HASH[k]===s));ofis();liste()}
