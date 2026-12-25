@@ -3,16 +3,17 @@
 /* a: vurgu tonu, ac: vurgu doygunluğu, al: vurgu açıklığı, z: zemin tonu, zc: zemin doygunluğu */
 const R={
  mor:{ad:'Serotto moru',a:305,ac:.17,z:293,zc:1},
- mavi:{ad:'Şampiyonlar Ligi',a:240,ac:.14,z:268,zc:1.15,desen:'yildiz'},
+ mavi:{ad:'Şampiyonlar Ligi',a:232,ac:.1,z:276,zc:1.1,desen:'yildiz'},
+ superlig:{ad:'Süper Lig',a:250,ac:.15,z:255,zc:1},
  turuncu:{ad:'Avrupa Ligi',a:52,ac:.18,z:45,zc:.5,desen:'serit'},
  yesil:{ad:'Konferans Ligi',a:150,ac:.19,z:160,zc:.5,desen:'serit'},
- kirmizi:{ad:'Süper Lig',a:24,ac:.19,z:18,zc:.6},
+ kirmizi:{ad:'Kırmızı',a:24,ac:.19,z:18,zc:.6},
  pembe:{ad:'Premier Lig',a:350,ac:.2,z:318,zc:.95},
  mercan:{ad:'La Liga',a:36,ac:.16,z:275,zc:.35},
  turkuaz:{ad:'Serie A',a:200,ac:.13,z:235,zc:.6},
  lacivert:{ad:'Bundesliga',a:20,ac:.18,z:262,zc:.7},
  sari:{ad:'Dünya Kupası',a:95,ac:.17,z:90,zc:.35}}
-const LIG={'uefa.champions':'mavi','uefa.super_cup':'mavi','uefa.europa':'turuncu','uefa.europa.conf':'yesil','fifa.world':'sari','fifa.cwc':'sari'},ULKE={tur:'kirmizi',eng:'pembe',esp:'mercan',ita:'turkuaz',ger:'lacivert'}
+const LIG={'uefa.champions':'mavi','uefa.super_cup':'mavi','uefa.europa':'turuncu','uefa.europa.conf':'yesil','fifa.world':'sari','fifa.cwc':'sari'},ULKE={tur:'superlig',eng:'pembe',esp:'mercan',ita:'turkuaz',ger:'lacivert'}
 const ligTema=l=>l?LIG[l.replace(/_qual$/,'')]||ULKE[l.split('.')[0]]||null:null
 
 /* oklch -> #rrggbb. Ekrana sığmayan renkte doygunluk düşer, açıklık ve ton kalır */
@@ -37,45 +38,41 @@ const oku=()=>{let s={};try{s=JSON.parse(localStorage.tema||'{}')||{}}catch{}
  s={...ILK,...s};if(s.renk!=='ozel'&&!R[s.renk])s.renk='mor';if(!/^#[0-9a-f]{6}$/i.test(s.ozel))s.ozel=ILK.ozel;if(!['koyu','siyah','acik'].includes(s.gor))s.gor='koyu';s.boy=Math.min(125,Math.max(85,+s.boy||100));return s}
 let S=oku(),lig=null,ligAd='',yazi=()=>{}
 const stil=document.head.appendChild(document.createElement('style'))
-const DESEN={yildiz:'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="150" height="110" fill="#fff"><path opacity=".09" d="M40 8l7 17 18 1-14 12 5 18-16-10-16 10 5-18L15 26l18-1z"/><path opacity=".06" d="M112 52l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/></svg>')+'")',serit:'repeating-linear-gradient(115deg,transparent 0 46px,color-mix(in srgb,var(--act) 13%,transparent) 46px 74px)'}
+const DESEN={serit:'repeating-linear-gradient(115deg,transparent 0 46px,color-mix(in srgb,var(--act) 13%,transparent) 46px 74px)'}
 const simdi=()=>S.oto&&ligTema(lig)||S.renk
 function uygula(){const k=simdi(),t=temaAl(k,S.ozel),yaz=p=>Object.entries(p).map(([a,b])=>`--${a}:${b}`).join(';'),ayni=k==='mor'&&S.gor==='koyu'
  /* ilk ayarda sayfanın kendi renkleri kalır */
  stil.textContent=`:root{--z:${S.boy/100};--desen:${DESEN[t.desen]||'none'};${ayni?'':yaz(palet(t,S.gor))};color-scheme:${S.gor==='acik'?'light':'dark'}!important}`
   +(S.gor==='acik'?`#kat{${yaz(palet(t,'koyu'))};color:var(--ink);color-scheme:dark}`:'')+(S.genis?'.w{max-width:none!important}':'')
- kok.dataset.gor=S.gor;Tema.ton=k==='mor'?null:lch(.62,Math.max(.1,t.ac),t.a);dispatchEvent(new Event('tema'));yazi()}
+ kok.dataset.gor=S.gor;kok.dataset.desen=t.desen||'';Tema.ton=k==='mor'?null:lch(.62,Math.max(.1,t.ac),t.a);dispatchEvent(new Event('tema'));yazi()}
 const sakla=()=>{try{localStorage.tema=JSON.stringify(S)}catch{}}
 window.Tema={ton:null,lig(l,ad=''){if(l===lig)return;lig=l;ligAd=ad;uygula()}}
 uygula();addEventListener('storage',e=>{if(e.key==='tema'){S=oku();uygula()}})
 
-/* ---- pop-art düğme ve panel ---- */
+/* ---- ayar düğmesi: soluk durur, üzerine gelince belirir ---- */
 const CSS=`
 [data-gor=acik] header .ev{background:#1d1233;border-radius:8px}
-#tema-ac{flex:none;border:0;background:none;padding:0;width:78px;height:50px;margin-left:4px;cursor:pointer;touch-action:manipulation}#tema-ac svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .16s ease-out}#tema-ac:active svg{transform:translate(2px,2px)}
+#tema-ac{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;padding:0;display:grid;place-items:center;color:var(--ink);opacity:.22;cursor:pointer;transition:opacity .15s ease-out}#tema-ac svg{width:20px;height:20px}
+#tema-ac:hover,#tema-ac:focus-visible,#tema-ac[aria-expanded=true]{opacity:1}
 @media(max-width:1100px){#ust #tema-ac{margin-left:auto}#ust .se{order:1}}
-@media(max-width:700px){header:has(>.w>#tema-ac){position:relative}header>.w:has(>#tema-ac){padding-right:92px!important}header #tema-ac{position:absolute;right:12px;top:5px}
- #ust .ev{display:inline-flex!important;order:-2}#ust .ev img{display:block!important;width:46px;height:46px}#ust #tema-ac{order:-1;margin-left:auto}#ust nav,#ust .se{flex:1 1 100%}}
-@media(hover:hover){#tema-ac:hover svg{transform:rotate(-4deg) scale(1.06)}}
-#tema{zoom:calc(1/var(--z));position:fixed;inset:66px 14px auto auto;margin:0;width:min(372px,calc(100vw - 28px));max-height:calc(100dvh - 84px);overflow:auto;padding:0;color:#111;background:#fff6d8;border:4px solid #111;border-radius:0;box-shadow:8px 8px 0 #111;font:600 16px/1.3 "Sofia Sans",system-ui,sans-serif;color-scheme:light;scrollbar-width:thin}
-#tema:popover-open{animation:tema-ac .16s ease-out}@keyframes tema-ac{from{opacity:0;transform:scale(.94) translateY(-8px)}}@media(prefers-reduced-motion:reduce){#tema:popover-open{animation:none}#tema-ac svg{transition:none}}
-#tema *{box-sizing:border-box}#tema :focus-visible,#tema-ac:focus-visible{outline:3px solid #0b5cff;outline-offset:2px}
-#tema .bs{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:4px solid #111;background:radial-gradient(#ff3d7f 27%,transparent 29%) 0 0/11px 11px,#ffe100}
-#tema h2{font:800 32px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0;color:#111;background:#ffe100;border:3px solid #111;padding:4px 12px 2px;transform:rotate(-2deg)}
-#tema .kp{width:44px;height:44px;border:3px solid #111;background:#fff;font-size:22px;font-weight:700;line-height:1;color:#111}
-#tema .ic{display:grid;gap:16px;padding:14px 16px 18px}#tema h3{font:800 20px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0 0 8px;color:#111}
-#tema .rk{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tema .rk button,#tema .rk label{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:3px solid #111;background:#fff;color:#111;font:inherit;font-size:15px;line-height:1.1;text-align:left;cursor:pointer}
-#tema .rk i{flex:none;width:26px;height:26px;border:2px solid #111;border-radius:50%;background:linear-gradient(120deg,var(--k2) 50%,var(--k1) 50%)}
-#tema [aria-pressed=true]{background:#ffe100!important;box-shadow:4px 4px 0 #111}
-#tema .rk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#tema .rk label:focus-within{outline:3px solid #0b5cff;outline-offset:2px}
-#tema .uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#tema .uc button,#tema .sf{min-height:44px;border:3px solid #111;background:#fff;color:#111;font:inherit;cursor:pointer}
-#tema .by{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:center;min-height:44px}#tema .by input{width:100%;height:44px;margin:0;accent-color:#ff3d7f;cursor:pointer}#tema output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-#tema .on{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:center;min-height:44px;cursor:pointer}#tema .on input{width:26px;height:26px;margin:0;accent-color:#ff3d7f;cursor:pointer}#tema small{display:block;font-size:14px;font-weight:400;color:#3a3a3a}
-#tema .du{margin:0;padding:8px 10px;border:3px solid #111;background:#bdf0ff;font-size:15px}`
+@media(max-width:700px){#ust .ev{display:inline-flex!important;order:-2}#ust .ev img{display:block!important;width:46px;height:46px}#ust #tema-ac{order:-1;margin-left:auto}#ust nav,#ust .se{flex:1 1 100%}
+ header:has(>.w>#tema-ac){position:relative}header>.w:has(>#tema-ac){padding-right:58px!important}header #tema-ac{position:absolute;right:8px;top:4px}}
+#tema{zoom:calc(1/var(--z));position:fixed;inset:60px 14px auto auto;margin:0;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 76px);overflow:auto;padding:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0007;font:400 15px/1.35 "Sofia Sans",system-ui,sans-serif;scrollbar-width:thin}
+#tema:popover-open{animation:tema-ac .14s ease-out}@keyframes tema-ac{from{opacity:0;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){#tema:popover-open{animation:none}}
+#tema .bs{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 16px;background:var(--panel);border-bottom:1px solid var(--line)}#tema h2{font-size:22px}
+#tema button{font:inherit;color:inherit;cursor:pointer}#tema .kp{width:44px;height:44px;border:0;background:none;font-size:18px}
+#tema .ic{display:grid;gap:16px;padding:12px 16px 16px}#tema h3{font-size:17px;margin:0 0 6px}#tema .du{margin:0;color:var(--soft)}
+#tema .rk{display:grid;grid-template-columns:1fr 1fr;gap:4px}#tema .rk button,#tema .rk label,#tema .uc button,#tema .sf{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border:1px solid transparent;border-radius:8px;background:none;line-height:1.15;text-align:left;cursor:pointer}
+#tema .rk :is(button,label):hover,#tema .uc button:hover,#tema .sf:hover{background:var(--hov)}#tema .rk [aria-pressed=true]{border-color:var(--act);background:var(--hov);font-weight:700}
+#tema .rk i{flex:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(120deg,var(--k2) 50%,var(--k1) 50%);box-shadow:0 0 0 1px var(--line)}
+#tema .rk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#tema .rk label:focus-within{outline:3px solid var(--act);outline-offset:2px}
+#tema .uc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#tema .uc button,#tema .sf{justify-content:center;border-color:var(--line)}#tema .uc [aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act);font-weight:700}
+#tema .by{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:10px;align-items:center}#tema .by input{width:100%;height:44px;margin:0;padding:0;border:0;background:none;accent-color:var(--act);cursor:pointer}#tema output{text-align:right;font-variant-numeric:tabular-nums}
+#tema .on{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;align-items:center;min-height:44px;cursor:pointer}#tema .on input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--act);cursor:pointer}#tema small{display:block;font-size:14px;color:var(--soft)}`
 function kur(){const yer=document.querySelector('#ust')||document.querySelector('header .w');if(!yer)return
  stil.before(Object.assign(document.createElement('style'),{textContent:CSS}))
- const n=18,cok=[...Array(n*2)].map((_,i)=>{const a=i/n*Math.PI,k=i%2?.76:1;return`${(39+38*k*Math.sin(a)).toFixed(1)},${(25-24*k*Math.cos(a)).toFixed(1)}`}).join(' ')
  const b=document.createElement('button');b.id='tema-ac';b.type='button';b.setAttribute('popovertarget','tema');b.setAttribute('aria-label','Ayarlar: renk ve boyut')
- b.innerHTML=`<svg viewBox="0 0 78 50" aria-hidden="true"><polygon points="${cok}" transform="translate(3 3)" fill="#ff3d7f"/><polygon points="${cok}" fill="#ffe100" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><text x="39" y="32" text-anchor="middle" transform="rotate(-5 39 25)" style="font:800 20px 'Sofia Sans Condensed','Arial Narrow',sans-serif;fill:#111">AYAR</text></svg>`
+ b.title='Ayarlar';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>'
  yer.append(b)
  const p=document.createElement('div');p.id='tema';p.setAttribute('popover','');p.setAttribute('role','dialog');p.setAttribute('aria-label','Ayarlar')
  const ren=(k,t)=>{const q=palet(t,'koyu');return`--k1:${q.act};--k2:${q.hov}`}
@@ -98,6 +95,7 @@ function kur(){const yer=document.querySelector('#ust')||document.querySelector(
  yazi=()=>{const k=simdi(),o=S.oto&&ligTema(lig);p.querySelectorAll('[data-r]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.r===k));$('[data-oz]').setAttribute('aria-pressed',k==='ozel');$('[data-oz] i').style.cssText=ren('ozel',temaAl('ozel',S.ozel));$('[type=color]').value=S.ozel
   p.querySelectorAll('[data-g]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.g===S.gor));$('[type=range]').value=S.boy;$('output').textContent='%'+S.boy;p.querySelectorAll('[data-a]').forEach(c=>c.checked=S[c.dataset.a])
   $('.du').textContent=o?`Şu an otomatik: ${ligAd||R[o].ad}`:`Şu an: ${temaAl(k,S.ozel).ad}`}
+ p.addEventListener('toggle',e=>b.setAttribute('aria-expanded',e.newState==='open'));b.setAttribute('aria-expanded','false')
  yazi()}
 document.readyState==='loading'?addEventListener('DOMContentLoaded',kur):kur()
 })()
