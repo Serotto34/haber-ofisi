@@ -139,8 +139,8 @@ function listele(){const od=document.activeElement?.dataset?.o,q=sade($('ara').v
 function gunCiz(){const b=bugun(),k=g=>g===b?'Bugün':g===kay(b,1)?'Yarın':g===kay(b,-1)?'Dün':gunYaz(g+'T12:00',{weekday:'short'}),ok=(n,t,a)=>E('button',{className:'b',type:'button',textContent:t,ariaLabel:a,onclick(){gunSec(kay(gun,n))}})
  $('gunler').replaceChildren(ok(-1,'‹','Önceki gün'),...[-2,-1,0,1,2].map(n=>{const g=kay(gun,n);return E('button',{className:'b',type:'button','aria-current':String(!n),onclick(){gunSec(g)}},k(g),E('small',{textContent:gunYaz(g+'T12:00',{day:'numeric',month:'short'})}))}),ok(1,'›','Sonraki gün'));$('tarih').value=gun}
 /* ara: gün boşsa sonraki iki haftada maç olan ilk günü açar */
-let ln=0
-async function gunSec(g,ara){atla='';gun=g;M=[];yuk=false;gunCiz();$('liste').replaceChildren(E('p',{className:'soft',textContent:'Maçlar yükleniyor…'}));const n=++ln;try{let r=await gunAl(g,15);for(let i=1;ara&&!r.length&&i<15&&n===ln;i++){r=await gunAl(kay(g,i),15);if(r.length&&n===ln){atla=g;gun=kay(g,i);gunCiz()}}if(n!==ln)return;M=r;yuk=true;listele()}catch(e){console.warn(e);if(n===ln)$('liste').replaceChildren(not('Maç listesi okunamadı. İnternetini kontrol et, sayfa kendisi tekrar deneyecek.'))}}
+let ln=0,sonAra=false
+async function gunSec(g,ara){sonAra=ara;atla='';gun=g;M=[];yuk=false;gunCiz();$('liste').replaceChildren(E('p',{className:'soft',textContent:'Maçlar yükleniyor…'}));const n=++ln;try{let r=await gunAl(g,15);for(let i=1;ara&&!r.length&&i<15&&n===ln;i++){r=await gunAl(kay(g,i),15);if(r.length&&n===ln){atla=g;gun=kay(g,i);gunCiz()}}if(n!==ln)return;M=r;yuk=true;listele()}catch(e){console.warn(e);if(n===ln)$('liste').replaceChildren(not('Maç listesi okunamadı. İnternetini kontrol et, sayfa kendisi tekrar deneyecek.'))}}
 /* yenileme ve gol uyarısı */
 let AC=null
 function bip(){if(!bildir||!AC)return;[660,880,1175].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.14;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)})}
@@ -148,7 +148,7 @@ function golVar(e,y){const f=(y.ev.s+y.dep.s)-(e.ev.s+e.dep.s);if(!f||y.d.h==='o
  const t=f>0?`GOL! ${y.ev.ad} ${y.ev.s}-${y.dep.s} ${y.dep.ad}`:`Gol iptal: ${y.ev.ad} ${y.ev.s}-${y.dep.s} ${y.dep.ad}`,k=E('a',{href:bag({m:y.id}),textContent:`${t} (${y.d.y})`});$('ses').append(k);setTimeout(()=>k.remove(),12000);if(f>0)bip();if(bildir&&window.Notification?.permission==='granted')try{new Notification(t,{icon:'logo.png',tag:y.id})}catch{}}
 const yakin=m=>m.d.h==='canli'||m.d.h==='once'&&m.t-Date.now()<3600000&&Date.now()-m.t<4*3600000
 async function yenile(){if(document.hidden&&!bildir)return
- if(!yuk)gunSec(gun);else if(M.some(yakin)){const n=ln;try{const r=await gunAl(gun,10);if(n===ln){const e=new Map(M.map(m=>[m.id,m]));for(const y of r)if(e.has(y.id))golVar(e.get(y.id),y);M=r;listele()}}catch(e){console.warn(e)}}
+ if(!yuk)gunSec(gun,sonAra);else if(M.some(yakin)){const n=ln;try{const r=await gunAl(gun,10);if(n===ln){const e=new Map(M.map(m=>[m.id,m]));for(const y of r)if(e.has(y.id))golVar(e.get(y.id),y);M=r;listele()}}catch(e){console.warn(e)}}
  if(D&&adres().m===D.id&&yakin(D.m)&&!$('kart').open)await macYukle(D.id,true).catch(e=>console.warn(e))}
 
 /* ---- maç ---- */
