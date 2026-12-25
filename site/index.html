@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>Serotto haber ofisi</title>
+<title>Serotto Haber Ofisi</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,9 +14,9 @@ h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weigh
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.w{max-width:1280px;margin:auto;padding-inline:max(16px,3vw)}
+.w{max-width:calc(min(100vw/var(--z,1),1280px)*var(--ex,1));margin:auto;padding-inline:max(16px,3vw)}
 /* stadyum ofisi */
-#kat{position:relative;min-height:calc(100svh/var(--z,1));display:flex;flex-direction:column;align-items:center;overflow:hidden;background:linear-gradient(var(--bg2),var(--hov));--en:min(94%,1240px,max(560px,(100svh/var(--z,1) - 400px)*16/9))}
+#kat{position:relative;min-height:calc(100svh/var(--z,1));display:flex;flex-direction:column;align-items:center;overflow:hidden;background:linear-gradient(var(--bg2),var(--hov));--en:min(94%,1240px*var(--ex,1)*var(--dk,1),max(560px,(100svh/var(--z,1) - 400px)*16/9)*var(--ex,1)*var(--dk,1))}
 #kat canvas{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}#kat>:not(canvas){position:relative;z-index:1}#kat>.gizle{position:absolute}
 #kat :focus-visible{outline-color:#fff}.gizle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ust{align-self:stretch;padding:12px max(16px,3vw);display:flex;gap:2px 22px;align-items:center;flex-wrap:wrap;background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),transparent)}#ust img{width:46px;height:46px;object-fit:contain}
@@ -111,7 +111,7 @@ footer p{max-width:80ch}
 <script src="tema.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js"}}</script>
 </head><body>
-<section id="kat" aria-label="Manşet"><h1 class="gizle">Serotto haber ofisi</h1>
+<section id="kat" aria-label="Manşet"><h1 class="gizle">Serotto Haber Ofisi</h1>
 <div id="ust"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.png" alt=""></a><nav aria-label="Bölümler"><button type="button" id="g-haber">Haberler</button><button type="button" id="g-mac">Maçlar</button><button type="button" id="g-yatay">Yatay Video</button><a href="takip.html">Maç Takip</a><a href="oyuncu.html">Oyuncu Analiz</a></nav><div class="se" role="group" aria-label="Manşet kaynağı"><button type="button" data-s="haber">Haber siteleri</button><button type="button" data-s="x">X masası</button></div></div>
 <a id="bn" target="_blank" rel="noopener" draggable="false"><img id="bi" alt=""><span><b id="bb">Stat açılıyor…</b><small id="bk"></small></span></a>
 <div id="no" role="group" aria-label="20 manşet"></div>

@@ -33,17 +33,17 @@ const temaAl=(k,ozel)=>{if(k!=='ozel')return R[k]||R.mor;const{h,c}=ton(ozel);re
 
 if(typeof document==='undefined'){globalThis.TemaDeneme={R,palet,ligTema,temaAl};return}
 
-const ILK={renk:'mor',ozel:'#ff3d7f',gor:'koyu',boy:100,genis:false,oto:true},kok=document.documentElement
+const ILK={renk:'mor',ozel:'#ff3d7f',gor:'koyu',boy:100,en:100,dik:100,oto:true},SINIR={en:[60,200],dik:[70,160]},kok=document.documentElement
 const oku=()=>{let s={};try{s=JSON.parse(localStorage.tema||'{}')||{}}catch{}
- s={...ILK,...s};if(s.renk!=='ozel'&&!R[s.renk])s.renk='mor';if(!/^#[0-9a-f]{6}$/i.test(s.ozel))s.ozel=ILK.ozel;if(!['koyu','siyah','acik'].includes(s.gor))s.gor='koyu';s.boy=Math.min(125,Math.max(85,+s.boy||100));return s}
+ s={...ILK,...s.genis&&{en:200},...s};delete s.genis;for(const k in SINIR)s[k]=Math.min(SINIR[k][1],Math.max(SINIR[k][0],+s[k]||100));if(s.renk!=='ozel'&&!R[s.renk])s.renk='mor';if(!/^#[0-9a-f]{6}$/i.test(s.ozel))s.ozel=ILK.ozel;if(!['koyu','siyah','acik'].includes(s.gor))s.gor='koyu';s.boy=Math.min(125,Math.max(85,+s.boy||100));return s}
 let S=oku(),lig=null,ligAd='',yazi=()=>{}
 const stil=document.head.appendChild(document.createElement('style'))
 const DESEN={serit:'repeating-linear-gradient(115deg,transparent 0 46px,color-mix(in srgb,var(--act) 13%,transparent) 46px 74px)'}
 const simdi=()=>S.oto&&ligTema(lig)||S.renk
 function uygula(){const k=simdi(),t=temaAl(k,S.ozel),yaz=p=>Object.entries(p).map(([a,b])=>`--${a}:${b}`).join(';'),ayni=k==='mor'&&S.gor==='koyu'
  /* ilk ayarda sayfanın kendi renkleri kalır */
- stil.textContent=`:root{--z:${S.boy/100};--desen:${DESEN[t.desen]||'none'};${ayni?'':yaz(palet(t,S.gor))};color-scheme:${S.gor==='acik'?'light':'dark'}!important}`
-  +(S.gor==='acik'?`#kat{${yaz(palet(t,'koyu'))};color:var(--ink);color-scheme:dark}`:'')+(S.genis?'.w{max-width:none!important}':'')
+ stil.textContent=`:root{--z:${S.boy/100};--ex:${S.en/100};--dk:${S.dik/100};--desen:${DESEN[t.desen]||'none'};${ayni?'':yaz(palet(t,S.gor))};color-scheme:${S.gor==='acik'?'light':'dark'}!important}`
+  +(S.gor==='acik'?`#kat{${yaz(palet(t,'koyu'))};color:var(--ink);color-scheme:dark}`:'')+(S.dik===100?'':'td,.mr>a,.sm,.yd{padding-block:max(1px,calc(8px + (var(--dk) - 1)*24px))!important}.yd{min-height:0!important}')
  kok.dataset.gor=S.gor;kok.dataset.desen=t.desen||'';Tema.ton=k==='mor'?null:lch(.62,Math.max(.1,t.ac),t.a);dispatchEvent(new Event('tema'));yazi()}
 const sakla=()=>{try{localStorage.tema=JSON.stringify(S)}catch{}}
 window.Tema={ton:null,lig(l,ad=''){if(l===lig)return;lig=l;ligAd=ad;uygula()}}
@@ -68,6 +68,7 @@ const CSS=`
 #tema .rk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#tema .rk label:focus-within{outline:3px solid var(--act);outline-offset:2px}
 #tema .uc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#tema .uc button,#tema .sf{justify-content:center;border-color:var(--line)}#tema .uc [aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act);font-weight:700}
 #tema .by{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:10px;align-items:center}#tema .by input{width:100%;height:44px;margin:0;padding:0;border:0;background:none;accent-color:var(--act);cursor:pointer}#tema output{text-align:right;font-variant-numeric:tabular-nums}
+#tema .ol2{display:grid;grid-template-columns:minmax(0,1fr) 44px 56px 44px;gap:6px;align-items:center}#tema .ol2+.ol2{margin-top:6px}#tema .ol2 button{height:44px;border:1px solid var(--line);border-radius:8px;background:none;font-size:22px;line-height:1}#tema .ol2 button:hover{background:var(--hov)}#tema .ol2 button:disabled{opacity:.35;cursor:default}#tema .ol2 output{text-align:center}
 #tema .on{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 10px;align-items:center;min-height:44px;cursor:pointer}#tema .on input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--act);cursor:pointer}#tema small{display:block;font-size:14px;color:var(--soft)}`
 function kur(){const yer=document.querySelector('#ust')||document.querySelector('header .w');if(!yer)return
  stil.before(Object.assign(document.createElement('style'),{textContent:CSS}))
@@ -82,20 +83,22 @@ function kur(){const yer=document.querySelector('#ust')||document.querySelector(
 <label class="on"><input type="checkbox" data-a="oto"><span>Maçın ligine göre otomatik<small>Maçı açınca o ligin teması gelir</small></span></label>
 <section><h3>Görünüm</h3><div class="uc"><button type="button" data-g="koyu">Koyu</button><button type="button" data-g="siyah">Siyah</button><button type="button" data-g="acik">Açık</button></div></section>
 <section><h3 id="tema-by">Boyut</h3><div class="by"><input type="range" min="85" max="125" step="5" aria-labelledby="tema-by"><output></output></div></section>
-<label class="on"><input type="checkbox" data-a="genis"><span>Tam genişlik<small>Büyük ekranda kenar boşluklarını kaldırır</small></span></label>
+<section><h3>Sayfa ölçüsü</h3>${[['en','En','daralt','genişlet'],['dik','Boy','kısalt','uzat']].map(([k,a,x,y])=>`<div class="ol2"><span>${a}</span><button type="button" data-m="${k}" data-y="-10" aria-label="Sayfayı ${x}" title="Sayfayı ${x}">−</button><output data-o="${k}" aria-live="polite"></output><button type="button" data-m="${k}" data-y="10" aria-label="Sayfayı ${y}" title="Sayfayı ${y}">+</button></div>`).join('')}</section>
 <button type="button" class="sf">Sıfırla</button></div>`
  document.body.append(p)
  const $=s=>p.querySelector(s),ayar=(o,n)=>{Object.assign(S,o);sakla();uygula();if(n)$('.du').textContent=n}
  /* lig teması açıkken elle renk seçilirse seçilen renk kazanır */
  const elle=o=>{const kapat=S.oto&&ligTema(lig);ayar({...o,...kapat&&{oto:false}},kapat?'Senin rengin geçerli. Otomatik lig teması kapandı.':'')}
  p.addEventListener('keydown',e=>e.stopPropagation())
- p.addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;if(q.dataset.r)elle({renk:q.dataset.r});else if(q.dataset.g)ayar({gor:q.dataset.g});else if(q.className==='sf')ayar({...ILK})})
+ p.addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;if(q.dataset.r)elle({renk:q.dataset.r});else if(q.dataset.m){const k=q.dataset.m;ayar({[k]:Math.min(SINIR[k][1],Math.max(SINIR[k][0],S[k]+ +q.dataset.y))})}else if(q.dataset.g)ayar({gor:q.dataset.g});else if(q.className==='sf')ayar({...ILK})})
  $('[type=color]').oninput=e=>elle({renk:'ozel',ozel:e.target.value});$('[type=color]').onclick=()=>{if(S.renk!=='ozel')elle({renk:'ozel'})}
  $('[type=range]').oninput=e=>ayar({boy:+e.target.value});p.querySelectorAll('[data-a]').forEach(c=>c.onchange=()=>ayar({[c.dataset.a]:c.checked}))
  yazi=()=>{const k=simdi(),o=S.oto&&ligTema(lig);p.querySelectorAll('[data-r]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.r===k));$('[data-oz]').setAttribute('aria-pressed',k==='ozel');$('[data-oz] i').style.cssText=ren('ozel',temaAl('ozel',S.ozel));$('[type=color]').value=S.ozel
-  p.querySelectorAll('[data-g]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.g===S.gor));$('[type=range]').value=S.boy;$('output').textContent='%'+S.boy;p.querySelectorAll('[data-a]').forEach(c=>c.checked=S[c.dataset.a])
+  p.querySelectorAll('[data-g]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.g===S.gor));$('[type=range]').value=S.boy;$('.by output').textContent='%'+S.boy;p.querySelectorAll('[data-o]').forEach(q=>q.textContent='%'+S[q.dataset.o]);
+  /* sayfa pencereye dayanınca daha fazla genişlemez */
+  const dolu=document.querySelector('main.w,.w')?.getBoundingClientRect().width>=kok.clientWidth-1;p.querySelectorAll('[data-m]').forEach(q=>{const k=q.dataset.m,art=q.dataset.y>0;q.disabled=S[k]===SINIR[k][+art]||art&&k==='en'&&dolu});p.querySelectorAll('[data-a]').forEach(c=>c.checked=S[c.dataset.a])
   $('.du').textContent=o?`Şu an otomatik: ${ligAd||R[o].ad}`:`Şu an: ${temaAl(k,S.ozel).ad}`}
- p.addEventListener('toggle',e=>b.setAttribute('aria-expanded',e.newState==='open'));b.setAttribute('aria-expanded','false')
+ p.addEventListener('toggle',e=>{b.setAttribute('aria-expanded',e.newState==='open');yazi()});b.setAttribute('aria-expanded','false')
  yazi()}
 document.readyState==='loading'?addEventListener('DOMContentLoaded',kur):kur()
 })()

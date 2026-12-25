@@ -83,3 +83,15 @@ export function cevir(c){const t=c.text||'',tur=c.play?.type?.text||'',o=(c.play
  if(/^Second Half ends/.test(t))return`İkinci yarı bitti.${skor}`
  if(/^Match ends/.test(t))return`Maç bitti.${skor}`
  return t}
+
+/* İngilizce şut metninden vuruş türü ve hücumun türü */
+export function sutBilgi(m=''){return{tip:/header/i.test(m)?'Kafa':/right foot/i.test(m)?'Sağ ayak':/left foot/i.test(m)?'Sol ayak':'',durum:/penalty/i.test(m)?'Penaltı':/free kick/i.test(m)?'Serbest vuruş':/following a corner/i.test(m)?'Korner sonrası':/set piece/i.test(m)?'Duran top':/fast break/i.test(m)?'Hızlı hücum':'Normal oyun'}}
+
+/* iki takımın grafik rengi: zeminde seçilir (en az 3:1) ve birbirine karışmaz. Dönen: [renk, üstündeki yazı] çiftleri */
+const kan=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)),isik=h=>{const[r,g,b]=kan(h).map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},kar=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+export function takimRenk(ev,dep,acik=false){const z=acik?.8:.035,h6=x=>/^[0-9a-f]{6}$/i.test(x||''),uygun=h=>kar(isik(h),z)>=3,uzak=(a,b)=>Math.hypot(...kan(a).map((x,i)=>x-kan(b)[i]))>120
+ /* rengi zeminden ayrılana kadar beyaza ya da siyaha yaklaştırır, tonu kalır */
+ const ac=h=>{let k=kan(h);for(let i=0;i<20&&!uygun(h);i++){k=k.map(x=>Math.round(x+((acik?0:255)-x)*.12));h=k.map(x=>x.toString(16).padStart(2,'0')).join('')}return h}
+ const aday=t=>{const l=[t?.color,t?.alternateColor].filter(h6);return[...l.filter(uygun),...l.map(ac)]}
+ const a=aday(ev)[0]||(acik?'0b63b0':'5fc8ff'),b=aday(dep).find(x=>uzak(x,a))||[acik?'8a5400':'ffc94d',acik?'0b63b0':'5fc8ff'].find(x=>uzak(x,a)),on=h=>isik(h)>.18?'#101010':'#ffffff'
+ return[a,b].map(h=>['#'+h,on(h)])}
