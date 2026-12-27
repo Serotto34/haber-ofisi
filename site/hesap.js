@@ -101,3 +101,8 @@ export const onRenk=h=>isik(h.replace('#',''))>.18?'#101010':'#ffffff'
 /* hücum yönleri: rakip sahanın son üçte birindeki toplu oyunların [sol, orta, sağ] yüzdesi. Konum verisi az ise null */
 export function hucum(pl,ids){const s=ids.map(()=>[0,0,0]);for(const p of pl||[]){const i=ids.indexOf(p.tk);if(i<0||!(p.x>=66)||!(p.y>0)||!/^(Pass|Cross|Take On|Ball touch|Shot|Goal(?! Kick))/.test(p.tur))continue;s[i][p.y>200/3?0:p.y<100/3?2:1]++}
  return s.every(a=>a[0]+a[1]+a[2]>=20)?s.map(a=>{const t=a[0]+a[1]+a[2],l=Math.round(a[0]/t*100),r=Math.round(a[2]/t*100);return[l,100-l-r,r]}):null}
+
+/* yaklaşan maçta eksik oyuncu: FotMob'un türü ve dönüş sözü Türkçeye. Tanınmayan dönüş sözü yazılmaz */
+const AY={January:'Ocak',February:'Şubat',March:'Mart',April:'Nisan',May:'Mayıs',June:'Haziran',July:'Temmuz',August:'Ağustos',September:'Eylül',October:'Ekim',November:'Kasım',December:'Aralık'}
+export function eksikNe(tur,donus){const t={injury:'Sakat',suspension:'Cezalı'}[tur]||'Kadroda yok',a=/^(Early|Mid|Late) (\w+) (\d+)$/.exec(donus||''),h=/^About (\d+(?:-\d+)?) (day|week|month)s?$/.exec(donus||''),d={Doubtful:'oynaması şüpheli','Back in training':'antrenmanlara döndü',Unknown:'dönüşü belli değil','Out for season':'sezonu kapattı'}[donus]
+ return[t,d||(a&&AY[a[2]]?`dönüş: ${AY[a[2]]} ${{Early:'başı',Mid:'ortası',Late:'sonu'}[a[1]]} ${a[3]}`:h?`dönüş: yaklaşık ${h[1]} ${{day:'gün',week:'hafta',month:'ay'}[h[2]]}`:'')].filter(Boolean).join(', ')}

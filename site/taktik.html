@@ -44,7 +44,7 @@ import{RenderPass}from'three/addons/postprocessing/RenderPass.js'
 import{OutputPass}from'three/addons/postprocessing/OutputPass.js'
 import{UnrealBloomPass}from'three/addons/postprocessing/UnrealBloomPass.js'
 import{Reflector}from'three/addons/objects/Reflector.js'
-import{ad,dizilis,mevki}from'./hesap.js?v=c65bde3d'
+import{ad,dizilis,mevki}from'./hesap.js?v=d1346188'
 const $=i=>document.getElementById(i),E=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k in e?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c.flat().filter(Boolean));return e}
 const S='https://site.web.api.espn.com/apis/site/v2/sports/soccer/',bel={},al=u=>bel[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(r.status+' '+u);return r.json()}).catch(e=>{delete bel[u];throw e})
 const LIGLER={'tur.1':'Süper Lig','eng.1':'Premier Lig','esp.1':'La Liga','ita.1':'Serie A','ger.1':'Bundesliga','fra.1':'Ligue 1'}
