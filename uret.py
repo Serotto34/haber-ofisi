@@ -1,6 +1,7 @@
 """Siteleri tarar, public/ klasörünü yazar. GitHub Actions çalıştırır."""
-import base64, json, shutil, sys
+import base64, io, json, shutil, sys
 from pathlib import Path
+from PIL import Image
 import fotmob, gorsel, kariyer, kupa, mac, oyuncular, tara, tm, yatay
 import x as xm
 
@@ -45,4 +46,11 @@ for i, h in enumerate(p["haberler"]):
     kisi_foto(h)
 (P / "k.json").write_text(json.dumps(k), "utf-8")
 (P / "haber.json").write_text(json.dumps(p, ensure_ascii=False), "utf-8")
-print("hazır:", len(p["haberler"]), "konu")
+# paketlerdeki her görsel ayrı dosya olur: tam boy ve kartlar için 480 px'lik küçük boy
+(P / "g").mkdir()
+for f in [P / "k.json", *P.glob("h?.json"), *P.glob("x?.json")]:
+    for i, v in json.loads(f.read_text("utf-8")).items():
+        b = base64.b64decode(v.split(",", 1)[1]); (P / "g" / (i.removesuffix(".webp") + ".webp")).write_bytes(b)
+        if f.stem != "k":
+            im = Image.open(io.BytesIO(b)); im.thumbnail((480, 480)); im.save(P / "g" / f"{i}-k.webp", quality=78)
+print("hazır:", len(p["haberler"]), "konu,", len(list((P / "g").iterdir())), "görsel")
