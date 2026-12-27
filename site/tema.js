@@ -46,7 +46,7 @@ const simdi=()=>S.oto&&ligTema(lig)||S.renk
 function uygula(){const k=simdi(),t=temaAl(k,S.ozel),yaz=p=>Object.entries(p).map(([a,b])=>`--${a}:${b}`).join(';'),ayni=k==='mor'&&S.gor==='koyu'
  /* ilk ayarda sayfanın kendi renkleri kalır */
  stil.textContent=`:root{--z:${S.boy/100};--ex:${S.en/100};--dk:${S.dik/100};--desen:${DESEN[t.desen]||'none'};${ayni?'':yaz(palet(t,S.gor))};${yaz(saha(t,S.gor,S.yesil))};color-scheme:${S.gor==='acik'?'light':'dark'}!important}`
-  +(S.gor==='acik'?`#kat{${yaz(palet(t,'koyu'))};color:var(--ink);color-scheme:dark}`:'')+(S.dik===100?'':'td,.mr>a,.sm,.yd{padding-block:max(1px,calc(8px + (var(--dk) - 1)*24px))!important}.yd{min-height:0!important}')
+  +(S.gor==='acik'?`:is(#kat,#tahta){${yaz(palet(t,'koyu'))};color:var(--ink);color-scheme:dark}`:'')+(S.dik===100?'':'td,.mr>a,.sm,.yd{padding-block:max(1px,calc(8px + (var(--dk) - 1)*24px))!important}.yd{min-height:0!important}')
  kok.dataset.gor=S.gor;kok.dataset.desen=t.desen||'';Tema.ton=k==='mor'?null:lch(.62,Math.max(.1,t.ac),t.a);dispatchEvent(new Event('tema'));yazi()}
 const sakla=()=>{try{localStorage.tema=JSON.stringify(S)}catch{}}
 window.Tema={ton:null,lig(l,ad=''){if(l===lig)return;lig=l;ligAd=ad;uygula()}}
