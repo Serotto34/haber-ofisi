@@ -9,7 +9,7 @@ jobs:
   tara:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    environment: {name: github-pages, url: "${{ steps.yayin.outputs.page_url }}"}
+    environment: {name: github-pages, url: "${{ steps.yayin.outputs.page_url || steps.yayin2.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +22,15 @@ jobs:
         with: {path: veri, key: "veri-${{ github.run_id }}"}
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
+      # GitHub yeni yüklenen paketi bazen birkaç saniye geç listeler ("No artifacts named github-pages")
+      - run: sleep 10
       - id: yayin
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.yayin.outcome == 'failure'
+        run: sleep 45
+      - id: yayin2
+        if: steps.yayin.outcome == 'failure'
         uses: actions/deploy-pages@v4
       # GitHub 60 gün hareketsiz depoda zamanlamayı kapatır; bu çağrı açık tutar
       - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/tara.yml/enable" || true
