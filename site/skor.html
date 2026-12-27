@@ -6,22 +6,34 @@ html,body{margin:0;background:transparent;overflow:hidden}body{font-family:"Sego
 .t img{width:2.3em;height:2.3em;object-fit:contain;flex:none}.t span{font-weight:700;line-height:1.1;overflow-wrap:anywhere;flex:1}.t i{width:.45em;height:.65em;border-radius:2px;background:#ff3b3b;flex:none}
 .o{display:grid;place-content:center;justify-items:center;padding:.2em .8em;background:#1f1240}.o b{font-size:1.75em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.o small{font-size:.62em;font-weight:600;white-space:nowrap}
 .g{text-align:center;font-weight:800;font-size:clamp(14px,2.6vw,28px);background:#ffd84d;color:#1a1030;border-radius:0 0 14px 14px;margin:0 auto;padding:.2em 1.2em;visibility:hidden}.g.v{visibility:visible}
+/* tür=kose: ekran köşesine kısa isimli kutu. tür=ist: skorun altında canlı istatistik */
+.kose .k{width:max-content;grid-template-columns:auto auto auto;font-size:28px;border-radius:12px}.kose .t{padding:.35em .55em}.kose .t img{width:1.5em;height:1.5em}.kose .o{padding:.1em .7em}.kose .o b{font-size:1.25em}.kose .g{font-size:20px}
+.is{width:min(1060px,96vw);box-sizing:border-box;background:#120a26;border-radius:18px;padding:14px 26px;font-size:24px;margin-top:8px}.is div{display:grid;grid-template-columns:3.4em 1fr 3.4em;align-items:center;padding:.28em 0;text-align:center}.is b{font-size:1.15em;font-variant-numeric:tabular-nums}.is b:first-child{text-align:left}.is b:last-child{text-align:right}.is i{grid-column:1/-1;display:flex;gap:4px;height:7px;margin-top:4px}.is u{border-radius:4px;background:var(--r);min-width:4px}
 </style></head><body><div id="s" role="status"></div><script type="module">
 import{ad,durum,takimRenk}from'./hesap.js?v=c65bde3d'
-const p=new URLSearchParams(location.hash.slice(1)),id=p.get('m')||'',gec=Math.min(300,Math.max(0,+p.get('g')||0))*1000,kupa=/^k\d+$/.test(id)
+const p=new URLSearchParams(location.hash.slice(1)),id=p.get('m')||'',gec=Math.min(300,Math.max(0,+p.get('g')||0))*1000,kupa=/^k\d+$/.test(id),gor=['kose','ist'].includes(p.get('v'))?p.get('v'):''
+document.body.className=gor
 const E=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c.filter(x=>x!=null));return e}
 const al=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status+' '+u);return r.json()})
+let AD
+/* takımın hanesine yazılan goller. ESPN kendi kalesine golde team olarak golü kazanan takımı verir */
+const goller=(c,x)=>(c.details||[]).filter(k=>k.scoringPlay&&!k.shootout&&String(k.team?.id)===String(x.team.id)).map(k=>{const o=k.participants?.[0]?.athlete;return[AD[o?.id]||o?.displayName,k.clock?.displayValue].filter(Boolean).join(' ')+(k.ownGoal?' (k.k.)':k.penaltyKick?' (pen.)':'')})
+const IST=[['possessionPct','Topa sahip olma','%'],['totalShots','Şut'],['shotsOnTarget','İsabetli şut'],['wonCorners','Korner'],['foulsCommitted','Faul']]
 async function oku(){
  if(kupa){const m=(await al('kupa/liste.json')).m.find(x=>x.id===id);if(!m)throw Error('maç yok');return{h:m.d[0],y:m.d[1],t:m.t*1000,tk:[m.ev,m.dep].map(x=>({id:x.id,ad:x.ad,s:x.s,pen:x.pen,kir:0})),rk:takimRenk()}}
- const c=(await al(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=${id}`)).header.competitions[0],d=durum(c.status),tk=['home','away'].map(h=>c.competitors.find(x=>x.homeAway===h))
- return{h:d.h,y:d.y,t:Date.parse(c.date),rk:takimRenk(tk[0].team,tk[1].team),tk:tk.map(x=>({id:String(x.team.id),ad:ad(x.team.displayName),s:+x.score||0,pen:x.shootoutScore,kir:(c.details||[]).filter(k=>k.redCard&&String(k.team?.id)===String(x.team.id)).length}))}}
-let son=null,golZ=0,golAd=''
+ const w=await al(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=${id}`),c=w.header.competitions[0],d=durum(c.status),tk=['home','away'].map(h=>c.competitors.find(x=>x.homeAway===h))
+ AD??=await al('ad.json').catch(()=>({}))
+ return{h:d.h,y:d.y,t:Date.parse(c.date),rk:takimRenk(tk[0].team,tk[1].team),tk:tk.map(x=>({id:String(x.team.id),ad:ad(x.team.displayName),kis:x.team.abbreviation,gol:goller(c,x),ist:Object.fromEntries((w.boxscore?.teams?.find(t=>String(t.team.id)===String(x.team.id))?.statistics||[]).map(z=>[z.name,parseFloat(z.displayValue)])),s:+x.score||0,pen:x.shootoutScore,kir:(c.details||[]).filter(k=>k.redCard&&String(k.team?.id)===String(x.team.id)).length}))}}
+let son=null,golZ=0,golT=0
 function ciz(m){
- if(son&&m.h==='canli')m.tk.forEach((x,i)=>{if(x.s>son.tk[i].s){golZ=Date.now()+15000;golAd=x.ad;setTimeout(()=>ciz(son),15100)}else if(x.s<son.tk[i].s)golZ=0})
- son=m;const o=m.h==='son'||m.h==='canli',[a,b]=m.tk,t=(x,i)=>{const e=E('div',{className:'t'},/^\d+$/.test(x.id)?E('img',{src:`https://a.espncdn.com/i/teamlogos/soccer/500/${x.id}.png`,alt:'',onerror(){this.remove()}}):null,E('span',{textContent:x.ad}),...Array.from({length:x.kir},()=>E('i')));e.style.setProperty('--r',m.rk[i][0]);return e}
+ if(son&&m.h==='canli')m.tk.forEach((x,i)=>{if(x.s>son.tk[i].s){golZ=Date.now()+25000;golT=i;setTimeout(()=>ciz(son),25100)}else if(x.s<son.tk[i].s)golZ=0})
+ son=m;const o=m.h==='son'||m.h==='canli',[a,b]=m.tk,t=(x,i)=>{const e=E('div',{className:'t'},/^\d+$/.test(x.id)?E('img',{src:`https://a.espncdn.com/i/teamlogos/soccer/500/${x.id}.png`,alt:'',onerror(){this.remove()}}):null,E('span',{textContent:gor==='kose'&&x.kis||x.ad}),...Array.from({length:x.kir},()=>E('i')));e.style.setProperty('--r',m.rk[i][0]);return e}
  const yazi={MS:'Maç bitti','Pen.':'Penaltılarla bitti','Uz.':'Uzatmada bitti'}[m.y]||m.y||new Date(m.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}),v=Date.now()<golZ
- document.getElementById('s').replaceChildren(E('div',{className:'k'},t(a,0),E('div',{className:'o'},E('b',{textContent:o?`${a.s} - ${b.s}`:new Date(m.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}),E('small',{textContent:yazi+(a.pen!=null?` (${a.pen}-${b.pen})`:'')})),t(b,1)),E('div',{className:'g'+(v?' v':''),textContent:v?`GOL! ${golAd}`:'.'}))}
-/* hata yayında görünmez: son bilinen skor ekranda kalır */
-async function tur(){try{const m=await oku();gec&&son?setTimeout(()=>ciz(m),gec):ciz(m)}catch(e){console.warn(e);if(!son)document.getElementById('s').textContent=id?'':'Bağlantıda maç yok. Maç Takip sayfasından yeniden kopyala.'}}
+ document.getElementById('s').replaceChildren(E('div',{className:'k'},t(a,0),E('div',{className:'o'},E('b',{textContent:o?`${a.s} - ${b.s}`:new Date(m.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}),E('small',{textContent:yazi+(a.pen!=null?` (${a.pen}-${b.pen})`:'')})),t(b,1)),E('div',{className:'g'+(v?' v':''),textContent:v?golYazi(m.tk[golT]):'.'}),...gor==='ist'?[istCiz(m)]:[])}
+/* golcü ESPN'e skordan biraz sonra düşebilir: o zamana kadar takım adı yazar */
+const golYazi=x=>`GOL! ${x.gol?.length>=x.s?x.gol.at(-1):x.ad}`
+function istCiz(m){const [a,b]=m.tk.map(x=>x.ist||{}),e=E('div',{className:'is'},...IST.filter(([k])=>Number.isFinite(a[k])&&Number.isFinite(b[k])).map(([k,t,o=''])=>E('div',{},E('b',{textContent:o+Math.round(a[k])}),E('span',{textContent:t}),E('b',{textContent:o+Math.round(b[k])}),E('i',{},...[a,b].map((x,i)=>{const u=E('u');u.style.cssText=`flex:${x[k]||.01};--r:${m.rk[i][0]}`;return u})))));e.hidden=!e.childElementCount;return e}
+/* hata yayında görünmez: son bilinen skor ekranda kalır. Gecikme ilk açılışta da uygulanır, yoksa skor yayından önce görünür */
+async function tur(){try{const m=await oku();gec&&m.h!=='once'?setTimeout(()=>ciz(m),gec):ciz(m)}catch(e){console.warn(e);if(!son)document.getElementById('s').textContent=id?'':'Bağlantıda maç yok. Maç Takip sayfasından yeniden kopyala.'}}
 tur();setInterval(tur,15000);addEventListener('hashchange',()=>location.reload())
 </script></body></html>

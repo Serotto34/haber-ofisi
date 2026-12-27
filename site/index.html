@@ -74,8 +74,8 @@ input[type=search]{flex:1 1 150px}
 .src{font-size:15px;color:var(--soft)}
 .src a{color:var(--act);display:inline-block;padding:6px 0;margin-right:12px}
 .st{color:var(--star)}
-.rz{display:flex;gap:6px;flex-wrap:wrap}.rz:empty{display:none}.rz span{font-size:14px;font-weight:700;line-height:1;padding:6px 9px;border-radius:7px;background:var(--pan2);color:var(--ink)}.rz .hz{background:var(--star);color:#1a1030}
-#cek{width:min(720px,94vw);max-height:86dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px}#cek::backdrop{background:#000a}#cek ol{list-style:none;padding:0;margin:12px 0}#cek li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#cek li .b{min-width:44px;padding:0 10px}@media(max-width:620px){#cek li{grid-template-columns:1.6em minmax(0,1fr)}#cek li .row{grid-column:2}}
+.rz{display:flex;gap:6px;flex-wrap:wrap}.rz:empty{display:none}.rz span{font-size:14px;font-weight:700;line-height:1;padding:6px 9px;border-radius:7px;background:var(--pan2);color:var(--ink)}.rz .hz{background:var(--star);color:#1a1030}.rz .res{background:#1f8a4c;color:#fff}.rz .idd{box-shadow:inset 0 0 0 2px var(--soft)}
+#cek{width:min(720px,94vw);max-height:86dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px}#cek::backdrop{background:#000a}#cek ol{list-style:none;padding:0;margin:12px 0}#cek li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#cek li .b{min-width:44px;padding:0 10px}#cek .nt{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap}#cek .nt input{flex:1 1 200px;min-width:0;min-height:44px;font:inherit;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:0 12px}#cek .nt input::placeholder{color:var(--soft)}@media(max-width:620px){#cek li{grid-template-columns:1.6em minmax(0,1fr)}#cek li .row{grid-column:2}}
 #bk .rz{display:inline-flex;margin-left:10px;vertical-align:middle}
 .do{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
 .b{min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:0 14px;font-weight:600}
@@ -124,7 +124,7 @@ footer p{max-width:80ch}
 <div id="bar"><div class="w"><div class="row"><div id="mod"><span role="tablist" aria-label="Video türü"><button type="button" role="tab" id="m-shorts">Shorts Video</button><button type="button" role="tab" id="m-yatay">Yatay Video</button></span><a class="oa" href="takip.html">Maç Takip</a><a class="oa" href="taktik.html">Taktik Tahtası</a><a class="oa" href="oyuncu.html">Oyuncu Analiz</a></div><div id="sor"><div id="cevap" role="status" hidden></div><form><input id="istek" autocomplete="off" aria-label="Yöneticiye yaz" placeholder="Yöneticiye yaz: “hangi 3 haberi çekeyim?”"><button class="b p" id="gonder">Gönder</button></form></div></div><div class="row"><div role="tablist" id="alt" aria-label="Kaynak"><button class="tab" role="tab" id="t-haber">Haber siteleri</button><button class="tab" role="tab" id="t-x">X masası</button><button class="tab" role="tab" id="t-metin">Metinler</button></div>
 <input type="search" id="ara" placeholder="Haberlerde ara" aria-label="Ara">
 <select id="kaynak" aria-label="Kaynak"></select>
-<select id="sira" aria-label="Sıralama"><option value="v">Shorts puanına göre</option><option value="n">En çok paylaşılan</option><option value="son">En yeni</option><option value="hiz">Hızla yayılan</option></select><button class="b" type="button" id="cek-ac"></button></div><div id="teams"></div></div></div>
+<select id="guven" aria-label="Haberin kesinliği"><option value="">Resmi ve iddia</option><option value="res">Yalnız resmi</option><option value="idd">Yalnız iddia</option></select><select id="sira" aria-label="Sıralama"><option value="v">Shorts puanına göre</option><option value="n">En çok paylaşılan</option><option value="son">En yeni</option><option value="hiz">Hızla yayılan</option></select><button class="b" type="button" id="cek-ac"></button></div><div id="teams"></div></div></div>
 <div class="w"><p id="son">Haberler geliyor…</p><div id="et"></div></div>
 <div class="w" id="mans"></div>
 <section id="maclar" hidden aria-labelledby="mbas"><div class="w"><div class="mb"><h2 id="mbas">Yaklaşan maçlar</h2><select id="mlig" aria-label="Lig"></select></div><div id="mg"></div><button class="b" type="button" id="mh"></button></div></section>
@@ -191,14 +191,14 @@ function liste(){
  const v=V[sekme];if(!v)return
  const q=$('ara').value.toLocaleLowerCase('tr').trim(),s=$('sira').value,d=h=>isler[h.id]?.durum
  /* suz(p, ms): p kaynağının süzülmüş sıralı listesi. Üst manşet seçili kaynağı, alt manşet ötekini gösterir */
- const suz=(p,ms)=>(V[p]?.haberler||[]).filter(h=>(takim==='Tümü'||h.e.includes(takim)||(takim==='Futbol'&&!h.e.includes('Diğer sporlar')))&&(!ms||(p==='x'?ms===h.masa:h.kaynak.some(k=>ms===k.s)))&&(gizliler===(d(h)==='gizli'))&&(!q||(h.b+' '+h.o+' '+h.kisi[0]+' '+h.kaynak.map(k=>k.b+' '+k.s).join(' ')).toLocaleLowerCase('tr').includes(q))).sort((a,b)=>(d(a)==='yapildi')-(d(b)==='yapildi')||(b[s]??b.v)-(a[s]??a.v))
+ const suz=(p,ms)=>(V[p]?.haberler||[]).filter(h=>(takim==='Tümü'||h.e.includes(takim)||(takim==='Futbol'&&!h.e.includes('Diğer sporlar')))&&(!ms||(p==='x'?ms===h.masa:h.kaynak.some(k=>ms===k.s)))&&(gizliler===(d(h)==='gizli'))&&(!$('guven').value||guven(h)===$('guven').value)&&(!q||(h.b+' '+h.o+' '+h.kisi[0]+' '+h.kaynak.map(k=>k.b+' '+k.s).join(' ')).toLocaleLowerCase('tr').includes(q))).sort((a,b)=>(d(a)==='yapildi')-(d(b)==='yapildi')||(b[s]??b.v)-(a[s]??a.v))
  for(const p of[sekme,sekme==='x'?'haber':'x'])for(const h of V[p]?.haberler||[])h.hiz=hizi(h)*1000+h.v
  const hs=suz(sekme,masa),oteki=sekme==='x'?'haber':'x',mn=suz(oteki).slice(0,20)
  mansetVer(hs,sekme)
  if(mn.length)$('mans').append(E('h2',{className:'bol',textContent:oteki==='x'?'X masasında öne çıkanlar':'Haber sitelerinde öne çıkanlar'}),manset(mn))
- if(!hs.length)return $('list').replaceChildren(E('p',{className:'empty',textContent:v.haberler.length?'Bu süzgeçte haber yok. Takımı “Tümü”ne, kaynağı “Tüm siteler”e al.':'X henüz okunmadı. İlk otomatik turdan sonra gönderiler burada olur.'}))
- /* manşetteki 20 haber listede yinelenmez; Hızla yayılan seçilince liste baştan başlar, yoksa en hızlılar görünmez */
- const ust=new Set(s==='hiz'?[]:hs.filter(h=>h.pk).slice(0,20)),sira=hs.filter(h=>!ust.has(h)),ilk=sira.slice(0,12),kalan=sira.slice(12,adet),ad=masa&&(sekme==='x'?V.x.masalar:V.haber.siteler).find(m=>m.id===masa)?.ad
+ if(!hs.length)return $('list').replaceChildren(E('p',{className:'empty',textContent:v.haberler.length?'Bu süzgeçte haber yok. Takımı “Tümü”ne, kaynağı “Tüm siteler”e, kesinliği “Resmi ve iddia”ya al.':'X henüz okunmadı. İlk otomatik turdan sonra gönderiler burada olur.'}))
+ /* manşetteki 20 haber listede yinelenmez; Hızla yayılan seçilince liste baştan başlar, yoksa en hızlılar görünmez. Az sonuçta da yinelenir, yoksa hepsi manşete gider ve liste boş kalır */
+ const ust=new Set(s==='hiz'||q||$('guven').value||hs.length<=20?[]:hs.filter(h=>h.pk).slice(0,20)),sira=hs.filter(h=>!ust.has(h)),ilk=sira.slice(0,12),kalan=sira.slice(12,adet),ad=masa&&(sekme==='x'?V.x.masalar:V.haber.siteler).find(m=>m.id===masa)?.ad
  $('more').hidden=sira.length<=adet
  $('list').replaceChildren(...[ilk.length?E('h2',{className:'bol',textContent:ad||(s==='hiz'?'Hızla yayılanlar':sekme==='x'?'X masasında sıradakiler':'Haber sitelerinde sıradakiler')}):null,E('div',{className:'g'},...ilk.map((h,i)=>kart(h,false))),kalan.length?E('h2',{className:'bol',textContent:'Kısa kısa'}):null,kalan.length?E('div',{className:'kisa'},...kalan.map(satir)):null].filter(Boolean))}
 /* son 3 saatte haberi yeni yazan site (X'te hesap) sayısı */
@@ -206,14 +206,20 @@ const hizi=h=>new Set(h.kaynak.filter(k=>k.t&&Date.now()/1000-k.t<10800).map(k=>
 /* son bakış: yarım saatten kısa aralıkla yenilemek "Yeni" işaretlerini silmez */
 const BAK=(()=>{let b={};try{b=JSON.parse(localStorage.bakis||'{}')}catch{}const n=Date.now()/1000|0;if(b.s&&n-b.s>1800)b.o=b.s;addEventListener('pagehide',()=>{try{localStorage.bakis=JSON.stringify({o:b.o,s:Date.now()/1000|0})}catch{}});return b.o||0})()
 const yeniMi=h=>BAK>0&&h.ilk>BAK
-const rozet=h=>{const n=hizi(h);return E('div',{className:'rz'},yeniMi(h)?E('span',{textContent:'Yeni'}):null,n>1?E('span',{className:'hz',textContent:`Hızla yayılıyor: 3 saatte ${n} ${h.y?'site':'hesap'}`}):null)}
+/* başlıklardaki söze bakar: kaynakların en az üçte biri aynı şeyi söylüyorsa etiket çıkar, çelişki varsa çıkmaz. "Teklifi duyurdular" resmi değildir */
+/* guven:bas */
+const guven=h=>{const l=[...new Map(h.kaynak.map(k=>[k.s,(k.b||'').toLocaleLowerCase('tr')])).values()],say=(r,y=/^$/)=>l.filter(b=>r.test(b)&&!y.test(b)).length,
+ idd=say(/iddia|talip|kanca|gündemin|istiyor|peşinde|transfer planı|teklif|devrede|ilgileniyor/,/açıklaması|tepki|yalanla/),res=say(/resmen (açıkla|duyur)|resmi açıklama|kap'a bildir|imzayı attı|imzaladı|sözleşme imzala/,/iddia|teklif|bekleniyor|yolda|yakın|hazırlan/),es=Math.max(1,l.length/3)
+ return res>=es&&res>idd?'res':idd>=es&&idd>res?'idd':''}
+/* guven:son */
+const rozet=h=>{const n=hizi(h),g=guven(h);return E('div',{className:'rz'},yeniMi(h)?E('span',{textContent:'Yeni'}):null,g?E('span',{className:g,title:'Haber başlıklarındaki sözlere göre',textContent:g==='res'?'Resmi':'İddia'}):null,n>1?E('span',{className:'hz',textContent:`Hızla yayılıyor: 3 saatte ${n} ${h.y?'site':'hesap'}`}):null)}
 /* çekim listesi: yalnız bu tarayıcıda durur, haber listeden düşse de başlığı kalır */
 let cek=[];try{cek=JSON.parse(localStorage.cekim||'[]')}catch{}
 const cekYaz=()=>{try{localStorage.cekim=JSON.stringify(cek)}catch{}$('cek-ac').textContent=`Çekim listesi (${cek.length})`},cekVar=h=>cek.some(c=>c.id===h.id)
-const cekDeg=h=>{cek=cekVar(h)?cek.filter(c=>c.id!==h.id):[...cek,{id:h.id,b:h.b,u:enCok(h)?.u||''}];cekYaz();liste()}
+const cekDeg=h=>{cek=cekVar(h)?cek.filter(c=>c.id!==h.id):[...cek,{id:h.id,b:h.b,u:enCok(h)?.u||'',t:'Shorts',n:''}];cekYaz();liste()}
 function cekCiz(){const tasi=(i,j)=>{[cek[i],cek[j]]=[cek[j],cek[i]];cekYaz();cekCiz()},dg=(t,a,f,k)=>E('button',{type:'button',className:'b',textContent:t,'aria-label':a,disabled:!!k,onclick:f})
- const kop=E('button',{type:'button',className:'b p',textContent:'Listeyi kopyala',disabled:!cek.length,async onclick(){try{await navigator.clipboard.writeText(cek.map((c,i)=>`${i+1}. ${c.b}\n${c.u}`).join('\n\n'));this.textContent='Kopyalandı'}catch{this.textContent='Kopyalanamadı'}}})
- $('cek').replaceChildren(E('h2',{textContent:'Çekim listesi'}),cek.length?E('ol',{},...cek.map((c,i)=>E('li',{},E('b',{textContent:i+1}),guvenli(c.u)?E('a',{href:c.u,target:'_blank',rel:'noopener',textContent:c.b}):E('span',{textContent:c.b}),E('div',{className:'row'},dg('↑','Yukarı al: '+c.b,()=>tasi(i,i-1),!i),dg('↓','Aşağı al: '+c.b,()=>tasi(i,i+1),i===cek.length-1),dg('Çıkar','Listeden çıkar: '+c.b,()=>{cek.splice(i,1);cekYaz();cekCiz();liste()}))))):E('p',{textContent:'Liste boş. Bir haberin “Listeye ekle” düğmesine bas; burada sıraya koy, sonra kopyala.'}),E('div',{className:'row'},kop,dg('Kapat','Kapat',()=>$('cek').close())))}
+ const kop=E('button',{type:'button',className:'b p',textContent:'Listeyi kopyala',disabled:!cek.length,async onclick(){try{await navigator.clipboard.writeText(cek.map((c,i)=>`${i+1}. [${c.t||'Shorts'}] ${c.b}${c.n?'\nNot: '+c.n:''}\n${c.u}`).join('\n\n'));this.textContent='Kopyalandı'}catch{this.textContent='Kopyalanamadı'}}})
+ $('cek').replaceChildren(E('h2',{textContent:'Çekim listesi'}),cek.length?E('ol',{},...cek.map((c,i)=>E('li',{},E('b',{textContent:i+1}),guvenli(c.u)?E('a',{href:c.u,target:'_blank',rel:'noopener',textContent:c.b}):E('span',{textContent:c.b}),E('div',{className:'row'},dg('↑','Yukarı al: '+c.b,()=>tasi(i,i-1),!i),dg('↓','Aşağı al: '+c.b,()=>tasi(i,i+1),i===cek.length-1),dg('Çıkar','Listeden çıkar: '+c.b,()=>{cek.splice(i,1);cekYaz();cekCiz();liste()})),E('div',{className:'nt'},E('select',{'aria-label':'Video türü: '+c.b,onchange(){c.t=this.value;cekYaz()}},...['Shorts','Uzun video','Canlı yayın'].map(t=>E('option',{textContent:t,selected:t===(c.t||'Shorts')}))),E('input',{type:'text',maxLength:300,placeholder:'Not: açılış cümlesi, görsel fikri','aria-label':'Not: '+c.b,value:c.n||'',oninput(){c.n=this.value;cekYaz()}}))))):E('p',{textContent:'Liste boş. Bir haberin “Listeye ekle” düğmesine bas; burada sıraya koy, sonra kopyala.'}),E('div',{className:'row'},kop,dg('Kapat','Kapat',()=>$('cek').close())))}
 $('cek-ac').onclick=()=>{cekCiz();$('cek').showModal()};cekYaz()
 const yildiz=h=>h.y?E('span',{},E('span',{className:'st',role:'img','aria-label':h.y+' yıldız',textContent:'★'.repeat(h.y)}),` ${h.n} site`):E('span',{textContent:[h.l?sayi(h.l)+' beğeni':'',h.n>1?h.n+' hesap':'','@'+h.kaynak[0].s].filter(Boolean).join(', ')})
 function dugmeler(h){const d=isler[h.id]?.durum,w=yaz.has(h.id)
@@ -303,7 +309,7 @@ function metinListe(){
 $('m-shorts').onclick=()=>sec(sonHaber);$('m-yatay').onclick=()=>sec('uzun');$('mlig').onchange=()=>{macHep=false;maclar()};$('mh').onclick=()=>{macHep=!macHep;maclar()}
 for(const s of['haber','x','metin'])$('t-'+s).onclick=()=>{masa=null;sec(s)}
 $('kaynak').onchange=()=>{masa=$('kaynak').value||null;adet=36;liste()}
-$('ara').oninput=$('sira').onchange=()=>{adet=36;liste()}
+$('ara').oninput=$('sira').onchange=$('guven').onchange=()=>{adet=36;liste()}
 $('more').onclick=()=>{adet+=30;liste()};$('gizli').onclick=()=>{gizliler=!gizliler;liste();scrollTo({top:$('bar').offsetTop})}
 addEventListener('hashchange',()=>{const s=HASH[location.hash.slice(1)];if(s&&s!==sekme)sec(s)})
 takimlar();sec(sekme)
