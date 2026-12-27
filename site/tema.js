@@ -98,6 +98,7 @@ function hizliKur(){const ac=document.getElementById('hz-ac');if(!ac)return
 const CSS=`
 [data-gor=acik] header .ev{background:#1d1233;border-radius:8px}
 #tema-ac{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;padding:0;display:grid;place-items:center;color:var(--ink);opacity:.22;cursor:pointer;transition:opacity .15s ease-out}#tema-ac svg{width:20px;height:20px}
+#yayin-ac{flex:none;width:44px;height:44px;margin-left:-20px;border-radius:10px;display:grid;place-items:center;color:var(--ink);opacity:.16;transition:opacity .15s ease-out}#yayin-ac svg{width:20px;height:20px}#yayin-ac:hover,#yayin-ac:focus-visible{opacity:1}@media(max-width:700px){#yayin-ac{display:none}}
 #tema-ac:hover,#tema-ac:focus-visible,#tema-ac[aria-expanded=true]{opacity:1}
 @media(max-width:1100px){#ust .se{order:1}}
 #tema{zoom:calc(1/var(--z));position:fixed;inset:60px 14px auto auto;margin:0;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 76px);overflow:auto;padding:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0007;font:400 15px/1.35 "Sofia Sans",system-ui,sans-serif;scrollbar-width:thin}
@@ -117,7 +118,9 @@ function kur(){const yer=document.querySelector('#ust')||document.querySelector(
  stil.before(Object.assign(document.createElement('style'),{textContent:CSS}))
  const b=document.createElement('button');b.id='tema-ac';b.type='button';b.setAttribute('popovertarget','tema');b.setAttribute('aria-label','Ayarlar: renk ve boyut')
  b.title='Ayarlar';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>'
- yer.append(b)
+ /* yayın paneli: bilerek soluk ve ipucusuz, yalnız yayın bilgisayarında çalışır */
+ const y=document.createElement('a');y.id='yayin-ac';y.href='yayin.html';y.setAttribute('aria-label','Yayın paneli');y.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>'
+ yer.append(b,y)
  const p=document.createElement('div');p.id='tema';p.setAttribute('popover','');p.setAttribute('role','dialog');p.setAttribute('aria-label','Ayarlar')
  const ren=(k,t)=>{const q=palet(t,'koyu');return`--k1:${q.act};--k2:${q.hov}`}
  p.innerHTML=`<div class="bs"><h2>Ayarlar</h2><button type="button" class="kp" popovertarget="tema" popovertargetaction="hide" aria-label="Ayarları kapat">✕</button></div><div class="ic">
