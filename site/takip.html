@@ -2,9 +2,9 @@
 <html lang="tr"><head><meta charset="utf-8">
 <title>Maç Takip</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="sofia.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="sofia-dar.woff2" crossorigin><link rel="stylesheet" href="font.css">
 <style>
 :root{color-scheme:dark;--bg:#150a30;--ink:#fbf8ff;--soft:#c9bce6;--line:#46327f;--act:#c08cff;--on:#1a0838;--panel:#25144f;--iki:#ffc94d;--iyi:#6ee7a0;--red:#ff7a80;--canli:#6ee7a0;--hov:#38207a;--iyion:#062812;--ikion:#2d1f00}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -95,7 +95,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 36px;color:var(--soft
 [data-desen=avrupa]{--lg:url(avrupa-koyu.webp);--lo:.5}[data-desen=superlig]{--lg:url(superlig-koyu.webp);--lo:.22}[data-gor=acik][data-desen=avrupa]{--lg:url(avrupa-acik.webp)}[data-gor=acik][data-desen=superlig]{--lg:url(superlig-acik.webp)}[data-desen=avrupa] .bas:is(*)::after{background-image:url(avrupa-kupa.webp);opacity:.75}
 @media(max-width:699px){:is([data-desen=avrupa],[data-desen=superlig]) .bas:is(*)::before{left:-14px;opacity:.16}:is([data-desen=avrupa],[data-desen=superlig]) .bas:is(*)::after{right:-14px;opacity:.2}}
 body{zoom:var(--z,1)}</style><script src="tema.js?v=91f02b18"></script></head><body>
-<header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.png" alt=""></a><h1 class="gizle">Maç Takip</h1><nav class="ana" aria-label="Sayfalar"><a href="./">Haberler</a><a href="takip.html" aria-current="page" id="bas-ev">Maç<span> Takip</span></a><a href="taktik.html">Taktik<span> Tahtası</span></a><a href="oyuncu.html">Oyuncu<span> Analiz</span></a></nav><button type="button" id="hz-ac" aria-label="Hızlı arama" title="Hızlı arama (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Ara</span></button></div></header>
+<header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.webp" alt=""></a><h1 class="gizle">Maç Takip</h1><nav class="ana" aria-label="Sayfalar"><a href="./">Haberler</a><a href="takip.html" aria-current="page" id="bas-ev">Maç<span> Takip</span></a><a href="taktik.html">Taktik<span> Tahtası</span></a><a href="oyuncu.html">Oyuncu<span> Analiz</span></a></nav><button type="button" id="hz-ac" aria-label="Hızlı arama" title="Hızlı arama (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Ara</span></button></div></header>
 <main class="w" id="gov">
 <section id="sol" aria-label="Maç listesi"><div id="arac"><div id="gunler"></div>
 <div class="row"><button class="b" type="button" data-f="hep">Tümü</button><button class="b" type="button" data-f="canli">Canlı</button><button class="b" type="button" data-f="fav">Favoriler</button><button class="b" type="button" id="saat">Saate göre</button><button class="b" type="button" id="ligler">Ligler</button></div>
