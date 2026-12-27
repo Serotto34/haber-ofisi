@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>OBS skorbordu</title><style>
+html,body{margin:0;background:transparent;overflow:hidden}body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff}
+#s{position:absolute;inset:0;display:grid;place-content:center}
+.k{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:min(1060px,96vw);background:#120a26;border-radius:18px;overflow:hidden;font-size:clamp(15px,3vw,32px)}
+.t{display:flex;align-items:center;gap:.5em;min-width:0;padding:.5em .6em;border-bottom:.2em solid var(--r,#7a5cff)}.t+div+.t{flex-direction:row-reverse;text-align:right}
+.t img{width:2.3em;height:2.3em;object-fit:contain;flex:none}.t span{font-weight:700;line-height:1.1;overflow-wrap:anywhere;flex:1}.t i{width:.45em;height:.65em;border-radius:2px;background:#ff3b3b;flex:none}
+.o{display:grid;place-content:center;justify-items:center;padding:.2em .8em;background:#1f1240}.o b{font-size:1.75em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.o small{font-size:.62em;font-weight:600;white-space:nowrap}
+.g{text-align:center;font-weight:800;font-size:clamp(14px,2.6vw,28px);background:#ffd84d;color:#1a1030;border-radius:0 0 14px 14px;margin:0 auto;padding:.2em 1.2em;visibility:hidden}.g.v{visibility:visible}
+</style></head><body><div id="s" role="status"></div><script type="module">
+import{ad,durum,takimRenk}from'./hesap.js?v=c65bde3d'
+const p=new URLSearchParams(location.hash.slice(1)),id=p.get('m')||'',gec=Math.min(300,Math.max(0,+p.get('g')||0))*1000,kupa=/^k\d+$/.test(id)
+const E=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c.filter(x=>x!=null));return e}
+const al=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status+' '+u);return r.json()})
+async function oku(){
+ if(kupa){const m=(await al('kupa/liste.json')).m.find(x=>x.id===id);if(!m)throw Error('maç yok');return{h:m.d[0],y:m.d[1],t:m.t*1000,tk:[m.ev,m.dep].map(x=>({id:x.id,ad:x.ad,s:x.s,pen:x.pen,kir:0})),rk:takimRenk()}}
+ const c=(await al(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=${id}`)).header.competitions[0],d=durum(c.status),tk=['home','away'].map(h=>c.competitors.find(x=>x.homeAway===h))
+ return{h:d.h,y:d.y,t:Date.parse(c.date),rk:takimRenk(tk[0].team,tk[1].team),tk:tk.map(x=>({id:String(x.team.id),ad:ad(x.team.displayName),s:+x.score||0,pen:x.shootoutScore,kir:(c.details||[]).filter(k=>k.redCard&&String(k.team?.id)===String(x.team.id)).length}))}}
+let son=null,golZ=0,golAd=''
+function ciz(m){
+ if(son&&m.h==='canli')m.tk.forEach((x,i)=>{if(x.s>son.tk[i].s){golZ=Date.now()+15000;golAd=x.ad;setTimeout(()=>ciz(son),15100)}else if(x.s<son.tk[i].s)golZ=0})
+ son=m;const o=m.h==='son'||m.h==='canli',[a,b]=m.tk,t=(x,i)=>{const e=E('div',{className:'t'},/^\d+$/.test(x.id)?E('img',{src:`https://a.espncdn.com/i/teamlogos/soccer/500/${x.id}.png`,alt:'',onerror(){this.remove()}}):null,E('span',{textContent:x.ad}),...Array.from({length:x.kir},()=>E('i')));e.style.setProperty('--r',m.rk[i][0]);return e}
+ const yazi={MS:'Maç bitti','Pen.':'Penaltılarla bitti','Uz.':'Uzatmada bitti'}[m.y]||m.y||new Date(m.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}),v=Date.now()<golZ
+ document.getElementById('s').replaceChildren(E('div',{className:'k'},t(a,0),E('div',{className:'o'},E('b',{textContent:o?`${a.s} - ${b.s}`:new Date(m.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}),E('small',{textContent:yazi+(a.pen!=null?` (${a.pen}-${b.pen})`:'')})),t(b,1)),E('div',{className:'g'+(v?' v':''),textContent:v?`GOL! ${golAd}`:'.'}))}
+/* hata yayında görünmez: son bilinen skor ekranda kalır */
+async function tur(){try{const m=await oku();gec&&son?setTimeout(()=>ciz(m),gec):ciz(m)}catch(e){console.warn(e);if(!son)document.getElementById('s').textContent=id?'':'Bağlantıda maç yok. Maç Takip sayfasından yeniden kopyala.'}}
+tur();setInterval(tur,15000);addEventListener('hashchange',()=>location.reload())
+</script></body></html>
