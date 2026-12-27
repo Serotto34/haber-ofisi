@@ -197,9 +197,10 @@ function liste(){
  mansetVer(hs,sekme)
  if(mn.length)$('mans').append(E('h2',{className:'bol',textContent:oteki==='x'?'X masasında öne çıkanlar':'Haber sitelerinde öne çıkanlar'}),manset(mn))
  if(!hs.length)return $('list').replaceChildren(E('p',{className:'empty',textContent:v.haberler.length?'Bu süzgeçte haber yok. Takımı “Tümü”ne, kaynağı “Tüm siteler”e al.':'X henüz okunmadı. İlk otomatik turdan sonra gönderiler burada olur.'}))
- const ust=new Set(hs.filter(h=>h.pk).slice(0,20)),sira=hs.filter(h=>!ust.has(h)),ilk=sira.slice(0,12),kalan=sira.slice(12,adet),ad=masa&&(sekme==='x'?V.x.masalar:V.haber.siteler).find(m=>m.id===masa)?.ad
+ /* manşetteki 20 haber listede yinelenmez; Hızla yayılan seçilince liste baştan başlar, yoksa en hızlılar görünmez */
+ const ust=new Set(s==='hiz'?[]:hs.filter(h=>h.pk).slice(0,20)),sira=hs.filter(h=>!ust.has(h)),ilk=sira.slice(0,12),kalan=sira.slice(12,adet),ad=masa&&(sekme==='x'?V.x.masalar:V.haber.siteler).find(m=>m.id===masa)?.ad
  $('more').hidden=sira.length<=adet
- $('list').replaceChildren(...[ilk.length?E('h2',{className:'bol',textContent:ad||(sekme==='x'?'X masasında sıradakiler':'Haber sitelerinde sıradakiler')}):null,E('div',{className:'g'},...ilk.map((h,i)=>kart(h,false))),kalan.length?E('h2',{className:'bol',textContent:'Kısa kısa'}):null,kalan.length?E('div',{className:'kisa'},...kalan.map(satir)):null].filter(Boolean))}
+ $('list').replaceChildren(...[ilk.length?E('h2',{className:'bol',textContent:ad||(s==='hiz'?'Hızla yayılanlar':sekme==='x'?'X masasında sıradakiler':'Haber sitelerinde sıradakiler')}):null,E('div',{className:'g'},...ilk.map((h,i)=>kart(h,false))),kalan.length?E('h2',{className:'bol',textContent:'Kısa kısa'}):null,kalan.length?E('div',{className:'kisa'},...kalan.map(satir)):null].filter(Boolean))}
 /* son 3 saatte haberi yeni yazan site (X'te hesap) sayısı */
 const hizi=h=>new Set(h.kaynak.filter(k=>k.t&&Date.now()/1000-k.t<10800).map(k=>k.s)).size
 /* son bakış: yarım saatten kısa aralıkla yenilemek "Yeni" işaretlerini silmez */
