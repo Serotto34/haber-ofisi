@@ -51,7 +51,8 @@ def lig_cek(lig):
             return [o["id"], o["displayName"], t["id"], o["position"]["abbreviation"][:1], o.get("age") or 0, [round(d.get(a, 0), 1) for a in ALAN], tm_ozet(o)]
         oy = [x for x in p.map(tek, kadro) if x]
     foto = {o["id"]: f"{z[0]}-{z[2]}" for o, _ in kadro if (z := tm_ozet(o)) and z[2]}   # süre almayanlar da: maç kadrosunda yedek görünür
-    return {"t": int(time.time()), "tm": tm.hazir(), "lig": LIG[lig], "yil": yil, "foto": foto, "alan": ALAN, "takim": {t["id"]: t["displayName"] for t in takimlar}, "oyuncular": list({o[0]: o for o in oy}.values())}
+    yazim = {o["id"]: p[1] for o, _ in kadro if tm.hazir() and (p := tm.bul(o["displayName"], (o.get("dateOfBirth") or "")[:10])) and p[1] != o["displayName"] and tm.sade(p[1]) == tm.sade(o["displayName"])}   # ESPN Türkçe harfleri düşürüyor
+    return {"t": int(time.time()), "tm": tm.hazir(), "lig": LIG[lig], "yil": yil, "foto": foto, "yazim": yazim, "alan": ALAN, "takim": {t["id"]: t["displayName"] for t in takimlar}, "oyuncular": list({o[0]: o for o in oy}.values())}
 
 
 def main(sure=60):
@@ -59,7 +60,7 @@ def main(sure=60):
     yas = {}
     for l in LIG:
         e = json.loads(f.read_text("utf-8")) if (f := VERI / f"lig-{l}.json").exists() else {"t": 0}
-        yas[l] = 0 if tm.hazir() and not e.get("foto") else e["t"]
+        yas[l] = 0 if tm.hazir() and not (e.get("foto") and "yazim" in e) else e["t"]
     for l in sorted(LIG, key=lambda l: yas[l]):
         if time.time() - yas[l] < 20 * 3600 or time.time() - bas > sure: break
         try:
@@ -69,11 +70,12 @@ def main(sure=60):
             print(l, len(d["oyuncular"]), "oyuncu", round(time.time() - bas), "sn")
         except Exception as x: print(l, "hata:", repr(x)[:150])
     # Maç Takip bütün liglerin fotoğraflarını tek küçük dosyadan okur
-    foto = {}
+    foto, ad = {}, {}
     for l in LIG:
         if (f := VERI / f"lig-{l}.json").exists():
-            e = json.loads(f.read_text("utf-8")); foto |= e.get("foto") or {o[0]: f"{o[6][0]}-{o[6][2]}" for o in e["oyuncular"] if len(o) > 6 and o[6] and o[6][2]}
+            e = json.loads(f.read_text("utf-8")); foto |= e.get("foto") or {o[0]: f"{o[6][0]}-{o[6][2]}" for o in e["oyuncular"] if len(o) > 6 and o[6] and o[6][2]}; ad |= e.get("yazim") or {}
     if foto: (VERI / "foto.json").write_text(json.dumps(foto, separators=(",", ":")), "utf-8")
+    if ad: (VERI / "ad.json").write_text(json.dumps(ad, ensure_ascii=False, separators=(",", ":")), "utf-8")
 
 
 if __name__ == "__main__":

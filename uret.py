@@ -35,6 +35,7 @@ if (tara.VERI / "uzun.json").exists():
 for f in tara.VERI.glob("lig-*.json"): shutil.copy(f, P / f.name)
 if tm.hazir(): shutil.copytree(tm.D, P / "tm")
 if (tara.VERI / "foto.json").exists(): shutil.copy(tara.VERI / "foto.json", P / "foto.json")
+if (tara.VERI / "ad.json").exists(): shutil.copy(tara.VERI / "ad.json", P / "ad.json")
 if (fotmob.D / "dizin.json").exists(): shutil.copytree(fotmob.D, P / "fotmob", ignore=shutil.ignore_patterns("durum.json"))
 if (kariyer.D / "durum.json").exists(): shutil.copytree(kariyer.D, P / "kariyer", ignore=shutil.ignore_patterns("durum.json"))
 if (kupa.D / "liste.json").exists(): shutil.copytree(kupa.D, P / "kupa")
