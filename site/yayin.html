@@ -85,12 +85,14 @@ dialog.pn{width:min(430px,calc(100vw - 28px));padding:18px;color:var(--ink);back
  <label>Kick<input name="kick" placeholder="serotto" pattern="[\w\-]{3,40}" title="Kick kanal adı, link değil"></label>
  <label>YouTube yayın linki<input name="ytVideo" placeholder="Boş bırak"><small>Yalnız liste dışı yayında gerekir. Açık yayın kendiliğinden bulunur.</small></label>
  <div class="row" style="justify-content:flex-end"><button class="b" value="yok" formnovalidate>Vazgeç</button><button class="b" value="kaydet" aria-pressed="true">Kaydet</button></div></form></dialog>
-<dialog id="obs" class="pn" aria-labelledby="obsB"><form method="dialog"><h2 id="obsB">Sohbeti OBS'e ekle</h2>
- <label for="obsL">Bağlantı linki</label><div class="kopya"><input id="obsL" readonly value="http://127.0.0.1:8765/sohbet.html"><button type="button" class="b" id="kop1" aria-pressed="true">Kopyala</button></div>
+<dialog id="obs" class="pn" aria-labelledby="obsB"><form method="dialog"><h2 id="obsB">OBS'e ekle</h2>
+ <label for="obsL">Sohbet (izleyici görür)</label><div class="kopya"><input id="obsL" readonly value="http://127.0.0.1:8765/sohbet.html"><button type="button" class="b" data-kop="obsL" aria-pressed="true">Kopyala</button></div>
  <p class="soft">OBS'te Kaynaklar, +, Tarayıcı. Linki URL kutusuna yapıştır, genişliği 500, yüksekliği 800 yap. Zemini saydamdır.</p>
  <label>Yazı boyu<input type="range" name="boy" min="16" max="48" step="2" style="padding:0"></label>
  <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="zemin" style="width:22px;min-height:22px"> Mesajların arkasında koyu kutu</label>
  <p class="soft">OBS'i sunucudan önce açıyorsan link yerine "Yerel dosya" seç ve Canlı Yayın Overlay klasöründeki obs-sohbet.html dosyasını ekle.</p>
+ <label for="obsI">İzlenme kutusu (yalnız sen görürsün)</label><div class="kopya"><input id="obsI" readonly value="http://127.0.0.1:8765/izlenme.html"><button type="button" class="b" data-kop="obsI" aria-pressed="true">Kopyala</button></div>
+ <p class="soft">Kaynak olarak ekleme. OBS'in üst menüsünde Paneller, Özel Tarayıcı Panelleri: ad yaz, linki yapıştır, Uygula. Açılan kutuyu istediğin yere sürükle.</p>
  <div class="row" style="justify-content:flex-end"><button class="b">Kapat</button></div></form></dialog>
 <script>
 // Sohbet, izlenme ve OBS durumu yayın bilgisayarındaki sunucudan gelir (Canlı Yayın Overlay/sunucu.py). Başka bilgisayarda yalnız "sunucu kapalı" görünür.
@@ -139,7 +141,7 @@ function istatistik(d,a){const P=d.platform,g=d.gecmis,n=(v,e)=>E('td',{},v==nul
  $('ist').replaceChildren(E('tr',{},E('th',{scope:'col'}),...Object.keys(AD).map(p=>E('th',{scope:'col'},marka(p),' '+AD[p]))),...S.map(([b,...t])=>E('tr',{},E('th',{scope:'row',textContent:b}),...t)))}
 function baglanti(d){const once=t=>t?`, ${Math.max(0,Math.round((Date.now()-t)/1000))} sn önce`:'',l=[['Yayın sunucusu',1,'Bağlı']]
  for(const p in AD){const x=d.platform[p];l.push([AD[p]+' yayını',x.hata?-1:x.canli?1:0,x.hata?'Bağlanamadı, yeniden deniyor':(x.canli?'Canlı':'Yayın kapalı')+once(x.zaman)],[AD[p]+' sohbeti',x.sohbet==='acik'?1:x.canli&&x.sohbet==='yok'?-1:0,x.sohbet==='acik'?'Bağlı':x.sohbet==='yok'?'Sohbet kapalı':x.canli?'Bağlanıyor':'Bağlı değil'])}
- l.push(["OBS skor katmanı",d.obs?.overlay?1:0,d.obs?.overlay?'Bağlı':"OBS'te açık değil"],["OBS sohbeti",d.obs?.sohbet?1:0,d.obs?.sohbet?'Bağlı':"OBS'te açık değil"])
+ l.push(["OBS skor katmanı",d.obs?.overlay?1:0,d.obs?.overlay?'Bağlı':"OBS'te açık değil"],["OBS sohbeti",d.obs?.sohbet?1:0,d.obs?.sohbet?'Bağlı':"OBS'te açık değil"],["OBS izlenme kutusu",d.obs?.izlenme?1:0,d.obs?.izlenme?'Bağlı':"OBS'te açık değil"])
  $('bag').replaceChildren(...l.map(([a,i,t])=>E('li',{},E('span',{className:'is '+(i>0?'iyi':i<0?'kotu':''),textContent:i>0?'✓':i<0?'!':'–',ariaHidden:'true'}),E('span',{textContent:a}),E('span',{textContent:t}))))}
 
 /* canlı önizleme: yalnız düğmeyle başlar ve sessiz açılır, yoksa ses OBS'ten yayına geri döner */
@@ -179,9 +181,9 @@ const F=$('kan').querySelector('form');$('kanAc').onclick=()=>{if(!D)return;for(
 $('kan').onclose=async()=>{if($('kan').returnValue==='kaydet')try{D=await json('/durum',{kanal:Object.fromEntries(new FormData(F))})}catch{$('kop').hidden=false}}
 
 /* ---- OBS sohbet linki ---- */
-const O=$('obs').querySelector('form');$('obsAc').onclick=()=>{if(!D)return;O.boy.value=D.sohbet?.boy??26;O.zemin.checked=D.sohbet?.zemin!==false;$('kop1').textContent='Kopyala';$('obs').showModal()}
+const O=$('obs').querySelector('form');$('obsAc').onclick=()=>{if(!D)return;O.boy.value=D.sohbet?.boy??26;O.zemin.checked=D.sohbet?.zemin!==false;if(SD?.obs?.dosya)$('obsI').value=SD.obs.dosya+'#izlenme';document.querySelectorAll('[data-kop]').forEach(b=>b.textContent='Kopyala');$('obs').showModal()}
 O.onchange=async()=>{try{D=await json('/durum',{sohbet:{boy:+O.boy.value,zemin:O.zemin.checked}})}catch{$('kop').hidden=false}}
-$('kop1').onclick=async()=>{$('obsL').select();try{await navigator.clipboard.writeText($('obsL').value);$('kop1').textContent='Kopyalandı'}catch{$('kop1').textContent='Ctrl+C bas'}}
+document.querySelectorAll('[data-kop]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.kop);i.select();try{await navigator.clipboard.writeText(i.value);b.textContent='Kopyalandı'}catch{b.textContent='Ctrl+C bas'}})
 
 /* ---- sunucuyu aç: bağlantıyı sunucu.py ilk açılışta Windows'a kaydeder ---- */
 let acildi=false
