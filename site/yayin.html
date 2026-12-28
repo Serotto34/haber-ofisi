@@ -1,23 +1,147 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Serotto</title><link rel="icon" href="logo.webp"><link rel="stylesheet" href="font.css">
+<title>Serotto</title>
+<meta name="robots" content="noindex"><link rel="icon" href="logo.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="font.css">
 <style>
-html,body{margin:0;height:100%;background:#0b1020;color:#e8ecff;font:400 17px/1.5 "Sofia Sans",system-ui,sans-serif}
-body{display:flex;flex-direction:column}
-header{flex:none;padding:4px 16px;border-bottom:1px solid #26305a}header a{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}header img{width:38px;height:38px;object-fit:contain}
-iframe{flex:1;border:0;width:100%}
-main{margin:auto;padding:24px;max-width:460px;text-align:center}main h1{font-size:24px;margin:0 0 8px}main p{margin:0 0 12px;color:#aab3dc}main a{color:#a9bcff}
-[hidden]{display:none!important}
-</style></head><body>
-<header><a href="./"><img src="logo.webp" alt="">Haberlere dön</a></header>
-<main id="yok" role="status" hidden><h1>Yayın sunucusu kapalı</h1><p>Masaüstündeki "Serotto Yayin Paneli" kısayolunu aç. Panel buraya kendiliğinden gelir.</p><p>Tarayıcı yerel ağ izni sorarsa "İzin ver"e bas. Yine gelmezse <a href="http://127.0.0.1:8765/panel.html">paneli doğrudan aç</a>.</p></main>
-<iframe id="panel" title="Yayın paneli" allow="clipboard-write; local-network-access; loopback-network" hidden></iframe>
+:root{color-scheme:dark;--bg:#150a30;--ink:#fbf8ff;--soft:#c9bce6;--line:#46327f;--act:#c08cff;--on:#1a0838;--panel:#25144f;--iki:#ffc94d;--iyi:#6ee7a0;--red:#ff7a80;--canli:#6ee7a0;--hov:#38207a;--yt:#ff4b4b;--kick:#53fc18}
+[data-gor=acik]{--yt:#d92020;--kick:#53c81f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:calc(100dvh/var(--z,1));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.4 "Sofia Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.1;margin:0}p{margin:0}.soft{color:var(--soft)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--act)}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.w{width:100%;padding-inline:max(14px,1.2vw)}
+header{flex:none;border-bottom:1px solid var(--line)}header .w{display:flex;gap:6px 20px;align-items:center;padding-block:4px}header img{width:42px;height:42px;object-fit:contain}header a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.b{min-height:40px;border-radius:8px;border:1px solid var(--line);background:none;padding:0 12px;font-weight:600;white-space:nowrap}.b:hover{background:var(--hov)}.b[aria-pressed=true],.b[aria-selected=true]{background:var(--act);color:var(--on);border-color:var(--act)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#ana{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(400px,9fr) minmax(0,11fr);gap:12px;padding-block:12px}
+.k{border-radius:14px;background:var(--panel)}
+/* yayın şeridi */
+#serit{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(200px,1fr) auto;gap:10px 30px;align-items:center;padding:12px 18px}
+#top b{display:block;font:800 60px/.9 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}#top span{color:var(--soft)}
+#pl{display:grid;gap:4px}.p{display:grid;grid-template-columns:28px 74px 74px auto;gap:10px;align-items:center;min-height:32px}.p b{font-size:22px;text-align:right;font-variant-numeric:tabular-nums}.p small{font-size:14px;color:var(--soft);white-space:nowrap}
+.m{flex:none;display:inline-grid;place-items:center;width:24px;height:18px;border-radius:5px;background:var(--yt);color:#fff;font:800 12px/1 "Sofia Sans",sans-serif;vertical-align:-3px}.m.kick{background:var(--kick);color:#0b1a05}
+#gr{position:relative;height:84px}#gr svg{display:block;width:100%;height:100%}#gr p{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);text-align:center}
+#ip{position:absolute;top:0;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sy{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0;font-variant-numeric:tabular-nums}#sy dt{color:var(--soft)}#sy dd{margin:0;font-weight:700;text-align:right}
+/* sohbet */
+#soh{display:flex;flex-direction:column;position:relative;overflow:hidden}.us{flex:none;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}.us h2{font-size:24px;margin-right:auto}
+#ls{flex:1;overflow:auto;padding:8px 6px;margin:0;list-style:none;scrollbar-width:thin;overflow-anchor:none;overflow-wrap:anywhere}
+#ls li{position:relative;padding:5px 10px;border-radius:8px;font-size:18px;line-height:1.38}#ls li:hover,#ls li:focus-within{background:var(--hov)}
+#ls .ad{font-weight:700;margin:0 6px}#ls i{font:700 12px/1 "Sofia Sans",sans-serif;padding:2px 5px;border-radius:4px;border:1px solid var(--soft);color:var(--soft);margin-left:6px;vertical-align:2px}#ls i.g{border-color:var(--iki);color:var(--iki)}
+#ls img{height:26px;vertical-align:-6px}
+#ls .destek{margin:4px 0;background:color-mix(in srgb,var(--iki) 16%,var(--panel));box-shadow:inset 0 0 0 1px var(--iki)}#ls .destek strong{display:block;color:var(--iki)}
+#ls .soru{background:color-mix(in srgb,var(--act) 15%,transparent)}
+#ls .yy{position:absolute;right:6px;top:2px;min-height:32px;font-size:14px;background:var(--bg);opacity:0}#ls li:hover .yy,#ls .yy:focus-visible,#ls .yy.ok{opacity:1}@media(hover:none){#ls .yy{opacity:1;position:static;margin-left:8px}}
+#asagi{position:absolute;bottom:14px;left:50%;translate:-50% 0;background:var(--act);color:var(--on);border:0;box-shadow:0 6px 20px #0008}#asagi:hover{background:var(--act)}
+.bosl{padding:24px 16px;color:var(--soft)}
+/* sağ taraf */
+#sag{display:flex;flex-direction:column;overflow:hidden}#sag iframe{flex:1;width:100%;border:0;background:var(--bg)}
+#kan{width:min(430px,calc(100vw - 28px));padding:18px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px}#kan::backdrop{background:#0009}#kan form{display:grid;gap:12px}#kan label{display:grid;gap:4px;font-weight:600}#kan small{font-weight:400;color:var(--soft)}#kan input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+#yok{margin:auto;padding:24px;max-width:470px;text-align:center}#yok h1{font-size:28px;margin-bottom:8px}#yok p{margin-bottom:12px;color:var(--soft)}
+#kop{flex:none;padding:8px 16px;background:var(--red);color:#2b0508;font-weight:700;text-align:center}
+@media(max-width:1250px){#serit{grid-template-columns:auto 1fr auto}#gr{grid-column:1/-1;grid-row:2;height:64px}}
+@media(max-width:640px){header nav{display:none}}
+@media(max-width:900px){body{height:auto;overflow:auto}#ana{display:flex;flex-direction:column}#serit{display:flex;flex-wrap:wrap}#gr{flex:1 1 100%}#soh,#sag{height:80dvh}}
+</style><script src="tema.js"></script></head><body>
+<header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.webp" alt=""></a><nav class="ana" aria-label="Sayfalar"><a href="./">Haberler</a><a href="takip.html">Maç<span> Takip</span></a><a href="taktik.html">Taktik<span> Tahtası</span></a><a href="oyuncu.html">Oyuncu<span> Analiz</span></a></nav><button type="button" class="b" id="kanAc" style="margin-left:auto">Kanallar</button></div></header>
+<p id="kop" role="alert" hidden>Yayın sunucusuna ulaşılamıyor. Ekrandaki sayılar ve sohbet eski.</p>
+<main id="yok" role="status" hidden><h1>Yayın sunucusu kapalı</h1><p>Masaüstündeki "Serotto Yayin Paneli" kısayolunu aç. Panel buraya kendiliğinden gelir.</p><p>Tarayıcı yerel ağ izni sorarsa "İzin ver"e bas. Yine gelmezse <a href="http://127.0.0.1:8765/site/yayin.html">paneli doğrudan aç</a>.</p></main>
+<main id="ana" class="w" hidden>
+ <section id="serit" class="k" aria-label="Yayın durumu">
+  <div id="top"><b id="tp">–</b><span id="tpA">toplam izleyen</span></div>
+  <div id="pl"></div>
+  <div id="gr"></div>
+  <dl id="sy"><dt>Süre</dt><dd id="sure">–</dd><dt>Zirve</dt><dd id="zirve">–</dd><dt>Mesaj/dk</dt><dd id="hiz">0</dd></dl>
+ </section>
+ <section id="soh" class="k" aria-label="Ortak sohbet">
+  <div class="us"><h2>Sohbet</h2><div class="row" id="suz" role="group" aria-label="Sohbeti süz"></div></div>
+  <ol id="ls" tabindex="0" aria-label="Mesajlar"></ol>
+  <button type="button" class="b" id="asagi" hidden></button>
+ </section>
+ <section id="sag" class="k">
+  <div class="us"><h2 id="sagB">Ekrandaki maç</h2><div class="row" role="tablist" aria-label="Sağ panel"><button type="button" class="b" role="tab" data-t="mac" aria-controls="macF">Maç</button><button type="button" class="b" role="tab" data-t="obs" aria-controls="obsF">OBS kumandası</button></div></div>
+  <p class="bosl" id="macYok" hidden></p>
+  <iframe id="macF" title="Ekrandaki maçın bilgileri" hidden></iframe>
+  <iframe id="obsF" title="OBS kumandası" allow="clipboard-write; local-network-access; loopback-network" hidden></iframe>
+ </section>
+</main>
+<dialog id="kan" aria-labelledby="kanB"><form method="dialog"><h2 id="kanB">Kanallar</h2>
+ <label>YouTube<input name="youtube" placeholder="@serotto" pattern="@[\w.\-]{3,30}|channel/UC[\w\-]{22}" title="@ ile başlayan kanal adı"></label>
+ <label>Kick<input name="kick" placeholder="serotto" pattern="[\w\-]{3,40}" title="Kick kanal adı, link değil"></label>
+ <label>YouTube yayın linki<input name="ytVideo" placeholder="Boş bırak"><small>Yalnız liste dışı yayında gerekir. Açık yayın kendiliğinden bulunur.</small></label>
+ <div class="row" style="justify-content:flex-end"><button class="b" value="yok" formnovalidate>Vazgeç</button><button class="b" value="kaydet" aria-pressed="true">Kaydet</button></div></form></dialog>
 <script>
-// Panel ve OBS katmanı yayın bilgisayarındaki sunucuda durur (Canlı Yayın Overlay/sunucu.py). Burada yalnız o bilgisayarda açılır.
-const S='http://127.0.0.1:8765/',$=i=>document.getElementById(i)
-;(function dene(){const i=new Image()
- i.onload=()=>{$('panel').src=S+'panel.html';$('panel').hidden=false;$('yok').hidden=true}
- i.onerror=()=>{$('yok').hidden=false;setTimeout(dene,3000)}
- i.src=S+'logo.png?'+Date.now()})()
+// Sohbet, izlenme ve OBS durumu yayın bilgisayarındaki sunucudan gelir (Canlı Yayın Overlay/sunucu.py). Başka bilgisayarda yalnız "sunucu kapalı" görünür.
+const S='http://127.0.0.1:8765',PORT_YEREL=location.hostname==='127.0.0.1'?location.origin:S,SITE='https://serotto34.github.io',MAC=(location.origin===SITE?'':SITE+'/haber-ofisi/')+'takip.html'
+const $=i=>document.getElementById(i),E=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c.filter(x=>x!=null&&x!==false));return e}
+const sayi=n=>n==null?'–':n.toLocaleString('tr-TR'),saat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),AD={youtube:'YouTube',kick:'Kick'},marka=p=>E('span',{className:'m '+p,textContent:p==='kick'?'K':'▶',role:'img',ariaLabel:AD[p]})
+const json=async(y,g)=>{const r=await fetch(PORT_YEREL+y,{signal:AbortSignal.timeout(6000),...g&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(g)}});if(!r.ok)throw Error(r.status);return r.json()}
+
+/* ---- sohbet ---- */
+const ROZET={sahip:'Yayıncı',mod:'Mod',onay:'Onaylı',vip:'VIP',og:'OG',uye:'Üye',hediye:'Hediyeci'},SUZ={hepsi:['Hepsi',()=>true],youtube:['YouTube',m=>m.p==='youtube'],kick:['Kick',m=>m.p==='kick'],soru:['Sorular',m=>m.soru],destek:['Destek',m=>m.tur==='destek']}
+let M=[],suz='hepsi',dipte=true,yeni=0
+const duz=m=>m.parca.map(x=>x.r?'':x.y).join('').replace(/\s+/g,' ').trim()
+const resim=u=>/^https:\/\//.test(u)
+function satir(m){const li=E('li',{className:m.tur==='destek'?'destek':m.soru&&suz!=='soru'?'soru':'',title:saat(m.t)},marka(m.p),...[...new Set(m.rozet)].map(r=>E('i',{className:r==='sahip'||r==='mod'?'g':'',textContent:ROZET[r]})),E('span',{className:'ad',textContent:m.ad}),m.ozet&&E('strong',{textContent:m.ozet}),...m.parca.map(x=>x.r&&resim(x.r)?E('img',{src:x.r,alt:x.y,title:x.y,loading:'lazy',referrerPolicy:'no-referrer'}):x.y))
+ const metin=duz(m)||m.ozet
+ if(metin)li.append(E('button',{type:'button',className:'b yy',textContent:'Yayında göster',ariaLabel:m.ad+' mesajını yayında göster',async onclick(){this.classList.add('ok');try{await json('/durum',{popup:{tip:'SOHBET',ad:m.ad,p:m.p,metin:metin.slice(0,180)}});this.textContent='Yayında'}catch{this.textContent='Gönderilemedi'}setTimeout(()=>{this.textContent='Yayında göster';this.classList.remove('ok')},2500)}}))
+ li.dataset.id=m.id;return li}
+const inDibe=()=>{const l=$('ls');l.scrollTop=l.scrollHeight;dipte=true;yeni=0;$('asagi').hidden=true}
+function bosYaz(){const l=$('ls');l.querySelector('.bosl')?.remove();if(!l.children.length)l.append(E('li',{className:'bosl',textContent:suz==='hepsi'?'Henüz mesaj yok. YouTube ve Kick sohbeti burada birleşir.':`"${SUZ[suz][0]}" için mesaj yok.`}))}
+function hepsiniCiz(){$('ls').replaceChildren(...M.filter(SUZ[suz][1]).slice(-300).map(satir));bosYaz();inDibe();document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===suz))}
+function mesajAl(l){if(!l.length)return;let n=0;const f=document.createDocumentFragment()
+ for(const m of l){if(m.sil){M=M.filter(x=>x.id!==m.id);$('ls').querySelector(`[data-id="${CSS.escape(m.id)}"]`)?.remove();continue}
+  m.soru=m.tur==='mesaj'&&/\?(\s|$)/.test(duz(m));M.push(m);if(SUZ[suz][1](m)){f.append(satir(m));n++}}
+ M=M.slice(-500);const L=$('ls'),tut=L.scrollTop;if(n)L.querySelector('.bosl')?.remove();L.append(f)
+ if(dipte){while(L.children.length>300)L.firstChild.remove();inDibe()}else{L.scrollTop=tut;if(n){yeni+=n;$('asagi').textContent=yeni+' yeni mesaj';$('asagi').hidden=false}}bosYaz()}
+$('suz').append(...Object.entries(SUZ).map(([k,[a]])=>{const b=E('button',{type:'button',className:'b',textContent:a,onclick(){suz=k;hepsiniCiz()}});b.dataset.s=k;return b}))
+$('ls').addEventListener('scroll',()=>{const l=$('ls');dipte=l.scrollHeight-l.scrollTop-l.clientHeight<60;if(dipte){yeni=0;$('asagi').hidden=true}},{passive:true});$('asagi').onclick=inDibe
+
+/* ---- izlenme ---- */
+let G=[]
+function izlenme(d){const P=d.platform,ac=Object.keys(AD).filter(p=>P[p].canli),t=ac.reduce((a,p)=>a+(P[p].izleyici||0),0)
+ $('tp').textContent=ac.length?sayi(t):'–';$('tpA').textContent=ac.length?'toplam izleyen':'Yayın kapalı';document.title=ac.length?sayi(t)+' izleyen':'Serotto'
+ $('pl').replaceChildren(...Object.keys(AD).map(p=>{const x=P[p];return E('div',{className:'p',title:x.baslik||''},marka(p),E('span',{textContent:AD[p]}),E('b',{textContent:x.canli?sayi(x.izleyici):'–'}),E('small',{textContent:x.hata?'Bağlanamadı, yeniden deniyor':!x.canli?'Kapalı'+(x.takipci?`, ${sayi(x.takipci)} takipçi`:''):x.sohbet==='acik'?`%${t?Math.round(100*(x.izleyici||0)/t):0} payı var`:x.sohbet==='yok'?'Sohbet kapalı':'Sohbet bağlanıyor'}))}))
+ const b=Math.min(...ac.map(p=>P[p].baslangic||Infinity)),s=Math.max(0,Math.floor((Date.now()-b)/1000));$('sure').textContent=isFinite(b)?`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,0)}:${String(s%60).padStart(2,0)}`:'–'
+ $('hiz').textContent=sayi(M.filter(m=>m.t>Date.now()-6e4).length)
+ const z=Math.max(ac.length?t:0,...d.gecmis.map(g=>g[1]+g[2]));$('zirve').textContent=z?sayi(z):'–'
+ if(d.gecmis.length!==G.length||d.gecmis.at(-1)?.[0]!==G.at(-1)?.[0]||!$('gr').firstChild){G=d.gecmis;grafik()}}
+/* üstte yığılmış izleyen alanı, altta ayrı ölçekte mesaj çubukları */
+function grafik(){const k=$('gr');if(G.length<2){k.replaceChildren(E('p',{textContent:'İzlenme grafiği yayın başlayınca çizilir.'}));return}
+ const W=k.clientWidth||600,H=k.clientHeight,A=H-22,ad=Math.max(1,Math.ceil(G.length/(W/3))),N=G.filter((_,i)=>i%ad===0||i===G.length-1),x=i=>i/(N.length-1)*W,mx=Math.max(1,...N.map(g=>g[1]+g[2]))*1.08,mm=Math.max(1,...N.map(g=>g[3])),y=v=>A-v/mx*A
+ const alan=(u,l)=>'M'+N.map((g,i)=>`${x(i).toFixed(1)},${u(g).toFixed(1)}`).join('L')+'L'+N.map((g,i)=>`${x(i).toFixed(1)},${l(g).toFixed(1)}`).reverse().join('L')+'Z',bw=Math.max(1,Math.min(6,W/N.length-1))
+ k.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="İzlenme grafiği. En çok ${sayi(Math.max(...G.map(g=>g[1]+g[2])))} kişi."><path d="${alan(g=>y(g[1]),()=>A)}" fill="var(--yt)"/><path d="${alan(g=>y(g[1]+g[2]),g=>y(g[1]))}" fill="var(--kick)" stroke="var(--panel)" stroke-width="2"/><path d="${N.map((g,i)=>`M${Math.min(W-bw,Math.max(0,x(i)-bw/2)).toFixed(1)},${H}v${(-Math.max(g[3]?1:0,g[3]/mm*16)).toFixed(1)}h${bw}V${H}z`).join('')}" fill="var(--soft)"/><line y2="${H}" stroke="var(--ink)" visibility="hidden"/></svg>`
+ const ip=E('div',{id:'ip',hidden:true}),ln=k.querySelector('line');k.append(ip)
+ k.onpointermove=e=>{const r=k.getBoundingClientRect(),i=Math.max(0,Math.min(N.length-1,Math.round((e.clientX-r.left)/r.width*(N.length-1)))),g=N[i];ln.setAttribute('x1',x(i));ln.setAttribute('x2',x(i));ln.setAttribute('visibility','visible');ip.hidden=false;ip.replaceChildren(E('b',{textContent:`${saat(g[0]*1000)}  ${sayi(g[1]+g[2])} izleyen`}),E('br'),`YouTube ${sayi(g[1])}, Kick ${sayi(g[2])}, ${sayi(g[3])} mesaj`);ip.style.left=Math.max(0,Math.min(W-ip.offsetWidth,x(i)+10))+'px'}
+ k.onpointerleave=()=>{ip.hidden=true;ln.setAttribute('visibility','hidden')}}
+addEventListener('resize',()=>G.length&&grafik())
+
+/* ---- ekrandaki maç ve OBS ---- */
+let D=null,sek='mac',macId=null
+const renkYolla=()=>{const c=getComputedStyle(document.documentElement);$('obsF').contentWindow?.postMessage({renk:Object.fromEntries(['bg','panel','line','ink','soft','act','on','hov','red','iki'].map(k=>[k,c.getPropertyValue('--'+k).trim()])),acik:document.documentElement.dataset.gor==='acik'},PORT_YEREL)}
+function sagCiz(){const m=!D.elle.aktif&&D.mac,mac=sek==='mac'
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===sek));$('sagB').textContent=mac?'Ekrandaki maç':'OBS kumandası'
+ $('macF').hidden=!mac||!m;$('macYok').hidden=!mac||!!m;$('obsF').hidden=mac
+ $('macYok').textContent=D.elle.aktif?`Elle skor açık: ${D.elle.ev||'Ev'} ${D.elle.evSkor} - ${D.elle.depSkor} ${D.elle.dep||'Deplasman'} ${D.elle.dakika}`:'Ekranda maç yok. OBS kumandasından bir maç seç, bilgileri buraya gelir.'
+ if(m&&m.id!==macId){macId=m.id;$('macF').src=MAC+'#m='+encodeURIComponent(m.id);window.Tema?.lig(m.lig)}
+ if(!mac&&!$('obsF').src)$('obsF').src=PORT_YEREL+'/panel.html'}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sek=b.dataset.t;sagCiz()});$('obsF').onload=renkYolla;
+$('macF').onload=()=>{try{$('macF').contentDocument.head.append(E('style',{textContent:'body>header{display:none!important}'}))}catch{}} // site menüsü iki kez görünmesin; yerel yedekte sayfa başka adresten geldiği için dokunulamaz
+addEventListener('tema',renkYolla)
+
+/* ---- kanallar ---- */
+const F=$('kan').querySelector('form');$('kanAc').onclick=()=>{if(!D)return;for(const k in D.kanal)F[k].value=D.kanal[k];$('kan').returnValue='';$('kan').showModal()}
+$('kan').onclose=async()=>{if($('kan').returnValue==='kaydet')try{D=await json('/durum',{kanal:Object.fromEntries(new FormData(F))})}catch{$('kop').hidden=false}}
+
+/* ---- akış: saniyede bir ---- */
+let son=0,oturum=null,hata=0
+async function tik(){try{let d;[d,D]=await Promise.all([json('/yayin?son='+son),json('/durum')])
+  if(!D.kanal)throw Error('eski sunucu')
+  if(d.oturum!==oturum){const ilk=oturum===null;oturum=d.oturum;M=[];hepsiniCiz();if(!ilk&&son){son=0;d=await json('/yayin?son=0')}}
+  son=d.son;$('ana').hidden=false;$('yok').hidden=$('kop').hidden=true;hata=0;mesajAl(d.mesajlar);izlenme(d);sagCiz()
+ }catch(e){console.warn(e);if(++hata>2||!oturum)(oturum?$('kop'):$('yok')).hidden=false}
+ setTimeout(tik,oturum?1000:3000)}
+tik()
 </script></body></html>
