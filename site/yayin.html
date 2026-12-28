@@ -39,11 +39,16 @@ header{flex:none;border-bottom:1px solid var(--line)}header .w{display:flex;gap:
 #ara{flex:1 1 110px;max-width:220px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:15px}#suz{flex:1 1 100%;gap:4px;margin-right:-40px}
 #ls{flex:1;overflow:auto;padding:8px 6px;margin:0;list-style:none;scrollbar-width:thin;overflow-anchor:none;overflow-wrap:anywhere}
 #ls li{position:relative;padding:5px 10px;border-radius:8px;font-size:18px;line-height:1.38}#ls li:hover,#ls li:focus-within{background:var(--hov)}
-#ls .ad{font-weight:700;margin:0 2px 0 6px;padding:0;border:0;background:none;text-align:left}#ls .ad:hover{text-decoration:underline}#ls i{font:700 12px/1 "Sofia Sans",sans-serif;padding:2px 5px;border-radius:4px;border:1px solid var(--soft);color:var(--soft);margin-left:6px;vertical-align:2px}#ls i.g{border-color:var(--iki);color:var(--iki)}
-#ls img{height:26px;vertical-align:-6px}
+#ls .ad{font-weight:700;margin:0 2px 0 6px;padding:0;border:0;background:none;text-align:left}#ls .ad:hover{text-decoration:underline}
+/* isim platformdaki renginde: Kick'te kişinin kendi rengi (--ad), YouTube'da rolün rengi */
+#ls .ad{color:var(--ad,var(--soft));color:oklch(from var(--ad,var(--soft)) max(l,.68) c h)}#ls .youtube{--ad:#aeb4c0}#ls .youtube.uye{--ad:#2ec04a}#ls .youtube.mod{--ad:#7b9bff}#ls .youtube.sahip .ad{background:#ffd600;color:#111;border-radius:4px;padding:0 5px}[data-gor=acik] #ls li:not(.sahip) .ad{color:color-mix(in srgb,var(--ad,var(--soft)) 55%,#000)}
+#ls img{height:26px;vertical-align:-6px}#ls .r{height:20px;width:auto;margin-left:5px;vertical-align:-4px}
 #ls .destek{margin:4px 0;background:color-mix(in srgb,var(--iki) 16%,var(--panel));box-shadow:inset 0 0 0 1px var(--iki)}#ls .destek strong{display:block;color:var(--iki)}
 #ls .soru{background:color-mix(in srgb,var(--act) 15%,transparent)}
 #ls .yy{position:absolute;right:6px;top:2px;display:flex;gap:4px;opacity:0}#ls .yy .b{min-height:30px;padding:0 9px;font-size:14px;background:var(--bg)}#ls .yy .b:hover{background:var(--hov)}#ls li:hover .yy,#ls .yy:focus-within,#ls .yy.ok{opacity:1}@media(hover:none){#ls .yy{opacity:1;position:static;margin-top:4px}}
+#lsK{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+#ank{flex:none;border-top:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:8px;max-height:70%}#ankB{width:100%;overflow:hidden;text-overflow:ellipsis}#ankG{overflow:auto;scrollbar-width:thin}#ankG .b{min-height:34px;font-size:15px}#ankG .ust2{margin:0}#ankG .iki{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ceza{flex:none;display:grid;gap:8px;border-top:2px solid var(--red);padding:10px}#ceza .b{min-height:36px;font-size:15px}#ceza p{overflow-wrap:anywhere}#kart .teh,#ls .yy .teh,.teh{border-color:var(--red);color:var(--red)}
 #asagi{position:absolute;bottom:14px;left:50%;translate:-50% 0;background:var(--act);color:var(--on);border:0;box-shadow:0 6px 20px #0008}#asagi:hover{background:var(--act)}
 .bosl{padding:24px 16px;color:var(--soft)}
 /* yayın kutusu */
@@ -75,7 +80,7 @@ dialog.pn{width:min(var(--dg,430px),calc(100vw - 28px));max-height:calc(100dvh/v
 @media(max-width:1180px){body{height:auto;min-height:calc(100dvh/var(--z,1));overflow:auto}header nav.ana{order:9}#serit{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px 0}.h.cok{grid-column:span 2}#tah{flex-wrap:wrap}.sut{flex:1 1 calc(50% - 5px);height:min(860px,calc(100dvh/var(--z,1) - 90px))}.sut:last-child{flex-basis:100%;height:auto}#yan{flex:none;height:420px}}
 @media(max-width:1000px){header .w{flex-wrap:wrap;gap:4px 8px}header nav.ana{width:100%}#serit{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
 @media(max-width:760px){.sut{flex-basis:100%;height:80dvh}.sut:has(#soh){order:-1}.sut:last-child{order:0;height:auto}.us h2{flex:1 1 auto}#gra{flex:0 0 190px}header nav.ana{display:none!important}}
-</style><script src="tema.js"></script></head><body>
+</style><script src="tema.js"></script><script src="rozet.js"></script></head><body>
 <header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.webp" alt=""></a><nav class="ana" aria-label="Sayfalar"><a href="./">Haberler</a><a href="takip.html">Maç<span> Takip</span></a><a href="taktik.html">Taktik<span> Tahtası</span></a><a href="oyuncu.html">Oyuncu<span> Analiz</span></a></nav><button type="button" class="b" id="anB" style="margin-left:auto" title="Kısayol: M" disabled>⚑ Anı işaretle</button><button type="button" class="b" id="duzAc">Düzen</button><button type="button" class="b" id="kanAc">Kanallar</button></div></header>
 <p id="kop" role="alert" hidden>Yayın sunucusuna ulaşılamıyor. Ekrandaki sayılar ve sohbet eski. <button type="button" class="b ac">Sunucuyu aç</button></p>
 <main id="yok" role="status" hidden><h1>Yayın sunucusu açılıyor</h1><p>Tarayıcı izin isterse "Aç"a bas. "Her zaman izin ver"i işaretlersen bir daha sormaz.</p><p><button type="button" class="b ac" aria-pressed="true">Sunucuyu aç</button></p><p>Açılmazsa masaüstündeki "Serotto Yayin Paneli" kısayolunu bir kez aç; bu düğme ondan sonra çalışır.</p><p>Düğmeye bastıktan 3 saniye sonra panel açılır. Gelmezse <a href="http://127.0.0.1:8765/site/yayin.html">paneli doğrudan aç</a>.</p></main>
@@ -105,8 +110,9 @@ dialog.pn{width:min(var(--dg,430px),calc(100vw - 28px));max-height:calc(100dvh/v
  <div class="sut" style="--g:32">
  <section id="soh" class="k" aria-label="Ortak sohbet">
   <div class="us"><h2>Sohbet</h2><input id="ara" type="search" placeholder="Mesaj ya da kişi ara" aria-label="Mesaj ya da kişi ara"><button type="button" class="b" id="durak" aria-pressed="false">Duraklat</button><button type="button" class="b" id="obsAc">Ayarlar</button><button type="button" class="b byt" aria-label="Büyüt" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2L9.500 6.500M2 14l4.500-4.500"/></svg></button><div class="row" id="suz" role="group" aria-label="Sohbeti süz"></div></div>
-  <ol id="ls" tabindex="0" aria-label="Mesajlar"></ol>
-  <button type="button" class="b" id="asagi" hidden></button>
+  <div id="lsK"><ol id="ls" tabindex="0" aria-label="Mesajlar"></ol><button type="button" class="b" id="asagi" hidden></button></div>
+  <div id="ceza" role="group" aria-label="Ban" hidden></div>
+  <div id="ank"><div id="ankG" hidden></div><button type="button" class="b" id="ankB" aria-expanded="false" aria-controls="ankG">Hızlı anket</button></div>
  </section>
  </div>
  <div class="sut" style="--g:28">
@@ -124,6 +130,13 @@ dialog.pn{width:min(var(--dg,430px),calc(100vw - 28px));max-height:calc(100dvh/v
  <label>Kick<input name="kick" placeholder="serotto" pattern="[\w\-]{3,40}" title="Kick kanal adı, link değil"></label>
  <label>YouTube yayın linki<input name="ytVideo" placeholder="Boş bırak"><small>Yalnız liste dışı yayında gerekir. Açık yayın kendiliğinden bulunur.</small></label>
  <div class="row" style="justify-content:flex-end"><button class="b" value="yok" formnovalidate>Vazgeç</button><button class="b" value="kaydet" aria-pressed="true">Kaydet</button></div></form></dialog>
+<dialog id="kb" class="pn" style="--dg:520px" aria-labelledby="kbB"><form><h2 id="kbB">Kick hesabını bağla</h2>
+ <p>Bir kez yapılır. Kick, ban için kendi uygulamanı oluşturmanı istiyor.</p>
+ <ol style="margin:0;padding-left:22px;display:grid;gap:6px"><li><a href="https://kick.com/settings/developer" target="_blank" rel="noopener">Kick geliştirici ayarlarını</a> aç. İki adımlı doğrulama kapalıysa önce onu aç.</li><li>Yeni uygulama oluştur. Yönlendirme adresine aşağıdaki linki yapıştır.</li><li>İzinlerden <b>moderation:ban</b> olanı seç ve kaydet.</li><li>Verilen Client ID ve Client Secret'ı buraya yapıştır.</li></ol>
+ <div class="kopya"><input id="kbY" readonly value="http://localhost:8765/kick-giris" aria-label="Yönlendirme adresi"><button type="button" class="b" data-kop="kbY">Kopyala</button></div>
+ <label>Client ID<input name="kid" required autocomplete="off"></label><label>Client Secret<input name="gizli" type="password" required autocomplete="off"><small>Yalnız bu bilgisayarda saklanır, siteye yüklenmez.</small></label>
+ <p id="kbU" role="alert" class="kotu"></p>
+ <div class="row" style="justify-content:flex-end"><button class="b" formmethod="dialog" formnovalidate>Vazgeç</button><button class="b" value="bagla" aria-pressed="true">Bağla</button></div></form></dialog>
 <dialog id="obs" class="pn" aria-labelledby="obsB"><form method="dialog"><h2 id="obsB">Sohbet ayarları</h2>
  <label>Yasak kelimeler<input name="yasak" placeholder="virgülle ayır" autocomplete="off"><small>Bu kelimelerin geçtiği mesajlar panelde de OBS'te de görünmez.</small></label>
  <label class="tik"><input type="checkbox" name="komut"> ! ile başlayan komutları gizle</label>
@@ -131,6 +144,7 @@ dialog.pn{width:min(var(--dg,430px),calc(100vw - 28px));max-height:calc(100dvh/v
  <label class="tik"><input type="checkbox" name="zil"> Destek gelince zil çal</label>
  <label class="tik"><input type="checkbox" name="oku"> Destek mesajını sesli oku</label>
  <p class="soft">Ses bu bilgisayardan çıkar. OBS masaüstü sesini alıyorsa izleyici de duyar.</p>
+ <div id="banL" class="fr"></div>
  <h2 style="font-size:20px">OBS'e ekle</h2>
  <label for="obsI">OBS paneli: sohbet ve izlenme (yalnız sen görürsün)</label><div class="kopya"><input id="obsI" readonly value="http://127.0.0.1:8765/sohbet.html"><button type="button" class="b" data-kop="obsI" aria-pressed="true">Kopyala</button></div>
  <p class="soft">OBS'in üst menüsünde Paneller, Özel Tarayıcı Panelleri: ad yaz, linki yapıştır, Uygula.</p>
@@ -144,10 +158,10 @@ dialog.pn{width:min(var(--dg,430px),calc(100vw - 28px));max-height:calc(100dvh/v
 const S='http://127.0.0.1:8765',PORT_YEREL=location.hostname==='127.0.0.1'?location.origin:S,SITE='https://serotto34.github.io',MAC=(location.origin===SITE?'':SITE+'/haber-ofisi/')+'takip.html'
 const $=i=>document.getElementById(i),E=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c.filter(x=>x!=null&&x!==false));return e}
 const sayi=n=>n==null?'–':n.toLocaleString('tr-TR'),saat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),AD={youtube:'YouTube',kick:'Kick'},marka=p=>E('span',{className:'m '+p,textContent:p==='kick'?'K':'▶',role:'img',ariaLabel:AD[p]})
-const json=async(y,g)=>{const r=await fetch(PORT_YEREL+y,{signal:AbortSignal.timeout(6000),...g&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(g)}});if(!r.ok)throw Error(r.status);return r.json()}
+const json=async(y,g,sn=6)=>{const r=await fetch(PORT_YEREL+y,{signal:AbortSignal.timeout(sn*1000),...g&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(g)}});if(!r.ok)throw Error(r.status);return r.json()}
 
 /* ---- sohbet ---- */
-const ROZET={sahip:'Yayıncı',mod:'Mod',onay:'Onaylı',vip:'VIP',og:'OG',uye:'Üye',hediye:'Hediyeci'},SUZ={hepsi:['Hepsi',()=>true],youtube:['YouTube',m=>m.p==='youtube'],kick:['Kick',m=>m.p==='kick'],soru:['Sorular',m=>m.soru],destek:['Destek',m=>m.tur==='destek'],ilk:['Yeni gelen',m=>m.ilk]}
+const SUZ={hepsi:['Hepsi',()=>true],youtube:['YouTube',m=>m.p==='youtube'],kick:['Kick',m=>m.p==='kick'],soru:['Sorular',m=>m.soru],destek:['Destek',m=>m.tur==='destek'],ilk:['Yeni gelen',m=>m.ilk]}
 let M=[],suz='hepsi',dipte=true,yeni=0,durdu=false,aranan=''
 const duz=m=>m.parca.map(x=>x.r?'':x.y).join('').replace(/\s+/g,' ').trim()
 const resim=u=>/^https:\/\//.test(u)
@@ -157,9 +171,9 @@ const gizliMi=m=>{const a=D?.sohbet??{},y=kucuk(duz(m));return (a.gizli??[]).som
 const uyar=m=>SUZ[suz][1](m)&&!gizliMi(m)&&(!aranan||kucuk(m.ad+' '+duz(m)).includes(aranan))
 const sonuc=async(b,is_,tamam)=>{const y=b.textContent;try{await is_();b.textContent=tamam}catch{b.textContent='Olmadı'}setTimeout(()=>b.textContent=y,2000)}
 const goster=x=>json('/durum',{popup:{tip:'SOHBET',ad:x.ad,p:x.p,metin:x.metin}})
-function satir(m){const li=E('li',{className:m.tur==='destek'?'destek':m.soru&&suz!=='soru'?'soru':'',title:saat(m.t)},marka(m.p),...[...new Set(m.rozet)].map(r=>E('i',{className:r==='sahip'||r==='mod'?'g':'',textContent:ROZET[r]})),m.ilk&&E('i',{className:'g',textContent:'İlk kez yazıyor'}),E('button',{type:'button',className:'ad',textContent:m.ad,onclick:()=>kartAc(m)}),' ',m.ozet&&E('strong',{textContent:m.ozet}),...m.parca.map(x=>x.r&&resim(x.r)?E('img',{src:x.r,alt:x.y,title:x.y,loading:'lazy',referrerPolicy:'no-referrer'}):x.y))
+function satir(m){const li=E('li',{className:[m.p,...m.rozet,m.tur==='destek'?'destek':m.soru&&suz!=='soru'?'soru':''].join(' '),title:saat(m.t)+(m.ilk?', ilk kez yazıyor':''),style:/^#[0-9a-f]{6}$/i.test(m.renk)?'--ad:'+m.renk:''},marka(m.p),...(m.isaret??[]).map(x=>rozet(x,m.p)),E('button',{type:'button',className:'ad',textContent:m.ad,onclick:()=>kartAc(m)}),' ',m.ozet&&E('strong',{textContent:m.ozet}),...m.parca.map(x=>x.r&&resim(x.r)?E('img',{src:x.r,alt:x.y,title:x.y,loading:'lazy',referrerPolicy:'no-referrer'}):x.y))
  const x={id:m.id,ad:m.ad,p:m.p,metin:(duz(m)||m.ozet||'').slice(0,180)}
- if(x.metin)li.append(E('span',{className:'yy'},E('button',{type:'button',className:'b',textContent:'Sıraya al',ariaLabel:m.ad+' mesajını sıraya al',onclick(){if(!SIRA.some(s=>s.id===x.id)){SIRA.push(x);siraSakla()}sonuc(this,async()=>{},'Sırada')}}),E('button',{type:'button',className:'b',textContent:'Yayında göster',ariaLabel:m.ad+' mesajını yayında göster',onclick(){sonuc(this,()=>goster(x),'Yayında')}})))
+ if(x.metin)li.append(E('span',{className:'yy'},E('button',{type:'button',className:'b',textContent:'Sıraya al',ariaLabel:m.ad+' mesajını sıraya al',onclick(){if(!SIRA.some(s=>s.id===x.id)){SIRA.push(x);siraSakla()}sonuc(this,async()=>{},'Sırada')}}),E('button',{type:'button',className:'b',textContent:'Yayında göster',ariaLabel:m.ad+' mesajını yayında göster',onclick(){sonuc(this,()=>goster(x),'Yayında')}}),banOlur(m)&&E('button',{type:'button',className:'b teh',textContent:'Banla',ariaLabel:m.ad+' kişisini banla',onclick:()=>cezaAc(m)})))
  li.dataset.id=m.id;return li}
 const inDibe=()=>{const l=$('ls');l.scrollTop=l.scrollHeight;dipte=true;yeni=0;$('asagi').hidden=true}
 function bosYaz(){const l=$('ls');l.querySelector('.bosl')?.remove();if(!l.children.length)l.append(E('li',{className:'bosl',textContent:aranan?'Aramana uyan mesaj yok.':suz==='hepsi'?'Henüz mesaj yok. YouTube ve Kick sohbeti burada birleşir.':`"${SUZ[suz][0]}" için mesaj yok.`}))}
@@ -170,13 +184,28 @@ function mesajAl(l){if(!l.length)return;let n=0;const f=document.createDocumentF
  M=M.slice(-500);const L=$('ls'),tut=L.scrollTop;if(n)L.querySelector('.bosl')?.remove();L.append(f)
  if(dipte&&!durdu){while(L.children.length>300)L.firstChild.remove();inDibe()}else{L.scrollTop=tut;if(n){yeni+=n;$('asagi').textContent=yeni+' yeni mesaj';$('asagi').hidden=false}}bosYaz()}
 $('suz').append(...Object.entries(SUZ).map(([k,[a]])=>{const b=E('button',{type:'button',className:'b',textContent:a,onclick(){suz=k;hepsiniCiz()}});b.dataset.s=k;return b}))
+new ResizeObserver(()=>dipte&&!durdu&&inDibe()).observe($('ls'))
 $('ls').addEventListener('scroll',()=>{const l=$('ls');dipte=l.scrollHeight-l.scrollTop-l.clientHeight<60;if(dipte&&!durdu){yeni=0;$('asagi').hidden=true}},{passive:true});const durakla=x=>{durdu=x;$('durak').textContent=x?'Devam et':'Duraklat';$('durak').setAttribute('aria-pressed',x);if(!x)inDibe()}
 $('asagi').onclick=()=>durakla(false);$('durak').onclick=()=>durakla(!durdu);$('ara').oninput=e=>{aranan=kucuk(e.target.value.trim());hepsiniCiz()}
+
+/* ---- ban: süre düğmeleri kayan listede değil altta durur, yanlış kişiye basılmasın ---- */
+const SURE=[[1,'1 dk'],[5,'5 dk'],[10,'10 dk'],[60,'1 saat'],[1440,'24 saat']],banOlur=m=>m.uid&&!m.rozet?.includes('sahip')
+const banIste=async g=>{try{const r=await json('/ban',g,30);if(r.yasaklar)SD.yasaklar=r.yasaklar;return r.hata||''}catch{return 'Sunucudan yanıt gelmedi. Yeniden dene.'}}
+const kickAc=()=>E('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Kick sohbetini aç',href:`https://kick.com/popout/${encodeURIComponent(D.kanal.kick)}/chat`})
+const cezaKapat=()=>{$('ceza').hidden=true;$('ceza').replaceChildren()}
+function cezaAc(m,not){const k=$('ceza'),kapat=dugme('Vazgeç',cezaKapat),bas=E('p',{},marka(m.p),' ',E('b',{textContent:m.ad}))
+ const yap=async(dk,ad)=>{k.querySelectorAll('button').forEach(b=>b.disabled=true);uy.textContent='Gönderiliyor';const h=await banIste({p:m.p,uid:m.uid,ad:m.ad,...dk&&{dk}});if(h)return cezaAc(m,h)
+  const geri=m.p==='kick'||!dk;k.replaceChildren(E('p',{role:'status'},marka(m.p),' ',E('b',{textContent:m.ad}),dk?` ${ad} banlandı.`:' kalıcı banlandı.'),E('div',{className:'row'},geri&&dugme('Geri al',async()=>{const h=await banIste({p:m.p,uid:m.uid,kaldir:true});h?k.firstChild.textContent=h:cezaKapat()}),dugme('Kapat',cezaKapat)))}
+ const uy=E('p',{role:'alert',className:not?'kotu':'soft',textContent:not||''})
+ k.replaceChildren(bas,...!SD.yasaklar?[E('p',{textContent:'Ban sunucunun yeni sürümüyle çalışır. Masaüstündeki "Serotto Yayin Paneli" kısayolunu bir kez aç.'}),E('div',{className:'row'},kapat)]
+  :m.p==='kick'&&!SD.kickBagli?[E('p',{textContent:"Kick'te buradan banlamak için hesabını bir kez bağla."}),E('div',{className:'row'},dugme("Kick'i bağla",()=>{cezaKapat();$('kb').showModal()},{ariaPressed:'true'}),kickAc(),kapat)]
+  :[E('div',{className:'row',role:'group',ariaLabel:'Geçici ban'},E('span',{className:'soft',textContent:'Geçici'}),...SURE.map(([dk,ad])=>dugme(ad,()=>yap(dk,ad),{ariaLabel:ad+' banla'}))),E('div',{className:'row'},dugme('Kalıcı banla',()=>yap(),{className:'b teh'}),not&&(m.p==='kick'?kickAc():E('a',{className:'b',target:'_blank',rel:'noopener',textContent:'YouTube sohbetini aç',href:'https://www.youtube.com/live_chat?is_popout=1&v='+SD.platform.youtube.video})),kapat),uy])
+ k.hidden=false;kapat.focus()}
 
 /* ---- kişi kartı ---- */
 function kartAc(m){const b=M.filter(x=>x.p===m.p&&(m.uid?x.uid===m.uid:x.ad===m.ad)),s=b.at(-1)??m,n=SD?.enler?.find(e=>e[0]===m.p&&e[1]===m.uid)?.[3]??Math.max(m.kac||0,s.kac||0),g=D.sohbet?.gizli,giz=g?.some(x=>x.p===m.p&&x.uid===m.uid),y=m.yayin??s.yayin
  $('kart').firstChild.replaceChildren(E('h2',{},marka(m.p),' '+m.ad),E('p',{className:'soft',textContent:[n&&`Bu yayında ${n} mesaj yazdı.`,y?`Önceki ${y} yayında da buradaydı.`:s.ilk||m.ilk?'Kayıtlı yayınlarda ilk kez yazıyor.':''].filter(Boolean).join(' ')}),E('ul',{},...b.slice(-10).map(x=>E('li',{},E('time',{textContent:saat(x.t)}),duz(x)||x.ozet||'Emoji'))),
-  E('div',{className:'row',style:'justify-content:flex-end'},m.uid&&g&&E('button',{className:'b',textContent:giz?'Yeniden göster':'Mesajlarını gizle',onclick:()=>gizle(m,!giz)}),m.uid&&E('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Kanalını aç',href:m.p==='kick'?'https://kick.com/'+encodeURIComponent(m.ad):'https://www.youtube.com/channel/'+encodeURIComponent(m.uid)}),E('button',{className:'b',textContent:'Kapat'})))
+  E('div',{className:'row',style:'justify-content:flex-end'},m.uid&&g&&E('button',{className:'b',textContent:giz?'Yeniden göster':'Mesajlarını gizle',onclick:()=>gizle(m,!giz)}),banOlur({...s,...m})&&E('button',{className:'b teh',textContent:'Banla',onclick:()=>cezaAc(m)}),m.uid&&E('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Kanalını aç',href:m.p==='kick'?'https://kick.com/'+encodeURIComponent(m.ad):'https://www.youtube.com/channel/'+encodeURIComponent(m.uid)}),E('button',{className:'b',textContent:'Kapat'})))
  $('kart').showModal()}
 const ayarla=async g=>{try{D=await json('/durum',g)}catch{$('kop').hidden=false}}
 const gizle=(m,x)=>ayarla({sohbet:{gizli:[...D.sohbet.gizli.filter(g=>g.p!==m.p||g.uid!==m.uid),...x?[{p:m.p,uid:m.uid,ad:m.ad}]:[]]}}).then(gizCiz)
@@ -246,24 +275,41 @@ const YAN={
  akis:['Akış',()=>[SD.olaylar],()=>SD.olaylar.length?[E('ul',{},...SD.olaylar.toReversed().map(o=>E('li',{},E('span',{className:'im '+o.tur,textContent:IM[o.tur],ariaHidden:'true'}),E('span',{className:'g1',textContent:o.metin}),o.p&&marka(o.p),E('time',{textContent:saat(o.t)}))))]:[bosYazi('Destekler, yeni takipçiler, izlenme eşikleri ve sohbetin hareketlendiği anlar buraya düşer.')]],
  anlar:['Anlar',()=>[SD.olaylar,SD.platform.youtube.video],()=>{const l=SD.olaylar.filter(anMi);return l.length?[E('div',{className:'ust2'},dugme('Listeyi kopyala',function(){sonuc(this,()=>navigator.clipboard.writeText(['0:00:00 Yayın başlangıcı',...l.filter(o=>o.sn!=null).sort((a,b)=>a.sn-b.sn).map(o=>sureYaz(o.sn)+' '+o.metin)].join('\n')),'Kopyalandı')})),E('ul',{},...l.toReversed().map(o=>E('li',{},anSaat(o),E('input',{value:o.metin,maxLength:80,ariaLabel:'Anın adı',onchange(){dene({anNo:o.no,anAd:this.value})}}),dugme('Sil',()=>dene({anSil:o.no}),{ariaLabel:o.metin+' anını sil'}))))]:[bosYazi('Shorts yapacağın anda "Anı işaretle"ye ya da M tuşuna bas. Goller ve sohbetin hareketlendiği anlar kendiliğinden eklenir. Yayından sonra listeyi kopyalarsın.')]}],
  sira:['Sıra',()=>[SIRA],()=>[E('div',{className:'ust2'},dugme('Sıradakini göster',async function(){const x=SIRA[0];try{await goster(x);SIRA.shift();siraSakla()}catch{this.textContent='Olmadı'}},{disabled:!SIRA.length,ariaPressed:'true'}),dugme('Ekrandan kaldır',function(){sonuc(this,()=>json('/durum',{popup:{tip:'TEMIZLE'}}),'Kaldırıldı')})),SIRA.length?E('ul',{},...SIRA.map(x=>E('li',{},marka(x.p),E('span',{className:'g1'},E('b',{textContent:x.ad+' '}),x.metin),dugme('Sil',()=>{SIRA=SIRA.filter(s=>s!==x);siraSakla()},{ariaLabel:x.ad+' mesajını sıradan sil'})))):bosYazi('Sohbette bir mesajın üstüne gelip "Sıraya al"a bas. Uygun anda buradan tek tek yayına verirsin.')],()=>SIRA.length],
- oyun:['Etkileşim',()=>{const o=SD.etkilesim;return o?[o.tur,o.soru,o.kelime,o.tur==='anket'&&o.secenek.map(x=>x.ad)]:[oyT]},()=>SD.etkilesim?oyunVar(SD.etkilesim):oyunYeni(),()=>SD.etkilesim&&SD.etkilesim.toplam],
+ oyun:['Etkileşim',oyunIz,()=>SD.etkilesim?oyunVar(SD.etkilesim):oyunYeni(),()=>SD.etkilesim&&SD.etkilesim.toplam],
  kisi:['Kişiler',()=>[SD.enler],()=>SD.enler.length?[E('ul',{},...SD.enler.map(([p,uid,ad,n],i)=>E('li',{},E('span',{className:'z',textContent:i+1+'.'}),marka(p),E('span',{className:'g1',textContent:ad}),E('span',{className:'z',textContent:sayi(n)+' mesaj'}),dugme('Bak',()=>kartAc({p,uid,ad}),{ariaLabel:ad+' kişisinin mesajlarına bak'}))))]:[bosYazi('Bu yayında en çok yazanlar burada sıralanır.')]]}
 $('yanS').append(...Object.entries(YAN).map(([k,[a]])=>{const b=dugme(a,()=>{yan=k;yanSon='';yanCiz()});b.setAttribute('role','tab');b.dataset.y=k;return b}))
-function yanCiz(){if(!SD)return
+function yanCiz(){if(!SD)return;ankCiz()
  if(!SD.olaylar){if(!$('yer').firstChild)$('yer').append(bosYazi('Bu bölüm sunucunun yeni sürümüyle çalışır. Masaüstündeki "Serotto Yayin Paneli" kısayolunu bir kez aç.'));return}
  document.querySelectorAll('#yanS [data-y]').forEach(b=>{const n=YAN[b.dataset.y][3]?.();b.setAttribute('aria-selected',b.dataset.y===yan);if((b.children[0]?.textContent??'')!==String(n||''))b.replaceChildren(YAN[b.dataset.y][0],...n?[E('span',{className:'sy',textContent:n})]:[])})
  const y=yan+JSON.stringify(YAN[yan][1]());if(y!==yanSon&&!(yanSon.startsWith(yan)&&$('yer').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){yanSon=y;$('yer').replaceChildren(...YAN[yan][2]())}
- if(yan==='oyun'&&SD.etkilesim)oyunSay(SD.etkilesim)}
+ if(SD.etkilesim)oyunSay(SD.etkilesim)}
 
 /* etkileşim: oyları sunucu iki sohbetten birlikte sayar, OBS'teki kartı overlay.html çizer */
 const OY={anket:'Anket',tahmin:'Skor tahmini',cekilis:'Çekiliş'};let oyT='anket'
 function oyunYeni(){const al=(n,y,p,g)=>E('label',{},y,E('input',{name:n,placeholder:p,maxLength:80,required:!!g,autocomplete:'off'})),A={anket:()=>[al('soru','Soru','Bugün maçı kim alır?',1),al('s','1. seçenek','Galatasaray',1),al('s','2. seçenek','Fenerbahçe',1),al('s','3. seçenek','Boş bırakabilirsin'),al('s','4. seçenek','Boş bırakabilirsin')],tahmin:()=>[al('soru','Başlık','Maç kaç kaç biter?'),E('p',{className:'soft',textContent:'İzleyici sohbete 2-1 gibi yazar. Kişinin son tahmini geçerlidir.'})],cekilis:()=>[al('soru','Başlık','Forma çekilişi'),al('kelime','Katılma kelimesi','!katıl',1)]}
  const f=E('form',{className:'fr',onsubmit(e){e.preventDefault();const v=new FormData(f);dene({baslat:{tur:oyT,soru:v.get('soru'),kelime:v.get('kelime'),secenek:v.getAll('s')}})}},...A[oyT](),E('button',{className:'b',ariaPressed:'true',textContent:'Başlat ve yayında göster'}))
  return [E('div',{className:'ust2'},...Object.entries(OY).map(([k,a])=>dugme(a,()=>{oyT=k;yanCiz()},{ariaPressed:String(k===oyT)}))),f]}
-function oyunVar(o){return [E('h2',{style:'font-size:20px',textContent:o.soru||OY[o.tur]}),E('p',{className:'soft',id:'oyA'}),E('div',{id:'oyL'}),E('div',{className:'ust2',style:'margin-top:10px'},dugme('',()=>dene({acik:!SD.etkilesim.acik}),{id:'oyB'}),dugme('',()=>dene({goster:!SD.etkilesim.goster}),{id:'oyG'}),dugme('Sil',()=>dene({sil:1}))),
- o.tur!=='anket'&&E('form',{className:'ust2',onsubmit(e){e.preventDefault();dene({kazanan:o.tur==='cekilis'||$('oyS').value.replace(/\s/g,'').replace(':','-')})}},o.tur==='tahmin'&&E('input',{id:'oyS',required:true,pattern:'\\s*\\d{1,2}\\s*[\\-:]\\s*\\d{1,2}\\s*',placeholder:'Maç sonucu: 2-1',ariaLabel:'Maç sonucu',style:'width:150px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px'}),E('button',{className:'b',ariaPressed:'true',textContent:'Kazananı çek'}))].filter(Boolean)}
-function oyunSay(o){if(!$('oyA'))return;$('oyA').textContent=`${sayi(o.toplam)} kişi katıldı. ${o.acik?{anket:'Sohbete numara yazan oy verir.',tahmin:'Skor yazan katılır.',cekilis:`"${o.kelime}" yazan katılır.`}[o.tur]:'Katılım kapandı.'}`;$('oyB').textContent=o.acik?'Katılımı bitir':'Yeniden aç';$('oyG').textContent=o.goster?'Yayından gizle':'Yayında göster'
- $('oyL').replaceChildren(...o.secenek.map((x,i)=>{const y=o.toplam?x.n/o.toplam:0;return E('div',{className:'oy'},E('i',{style:`transform:scaleX(${y})`}),E('span',{textContent:(o.tur==='anket'?i+1+'. ':'')+x.ad}),E('b',{textContent:`${sayi(x.n)}  %${Math.round(y*100)}`}))}),...o.kazanan?[E('p',{className:'kaz',textContent:`Kazanan: ${o.kazanan.ad} (${o.kazanan.aday} aday arasından)`})]:[])}
+function oyunVar(o){return [E('h2',{style:'font-size:20px',textContent:o.soru||OY[o.tur]}),E('p',{className:'soft oyA'}),E('div',{className:'oyL'}),E('div',{className:'ust2',style:'margin-top:10px'},dugme('',()=>dene({acik:!SD.etkilesim.acik}),{className:'b oyB'}),dugme('',()=>dene({goster:!SD.etkilesim.goster}),{className:'b oyG'}),dugme('Sil',()=>dene({sil:1}))),
+ o.tur!=='anket'&&E('form',{className:'ust2',onsubmit(e){e.preventDefault();dene({kazanan:o.tur==='cekilis'||this.elements.s.value.replace(/\s/g,'').replace(':','-')})}},o.tur==='tahmin'&&E('input',{name:'s',required:true,pattern:'\\s*\\d{1,2}\\s*[\\-:]\\s*\\d{1,2}\\s*',placeholder:'Maç sonucu: 2-1',ariaLabel:'Maç sonucu',style:'width:150px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px'}),E('button',{className:'b',ariaPressed:'true',textContent:'Kazananı çek'}))].filter(Boolean)}
+/* aynı sonuç hem Etkileşim sekmesinde hem sohbetin altındaki hızlı ankette durur */
+function oyunSay(o){const her=(c,f)=>document.querySelectorAll('.'+c).forEach(f),pl=o.platform
+ her('oyA',e=>e.textContent=`${sayi(o.toplam)} kişi katıldı${pl?` (YouTube ${sayi(pl.youtube)}, Kick ${sayi(pl.kick)})`:''}. ${o.acik?{anket:'Sohbete numara yazan oy verir.',tahmin:'Skor yazan katılır.',cekilis:`"${o.kelime}" yazan katılır.`}[o.tur]:'Katılım kapandı.'}`)
+ her('oyB',e=>e.textContent=o.acik?'Katılımı bitir':'Yeniden aç');her('oyG',e=>e.textContent=o.goster?'Yayından gizle':'Yayında göster')
+ her('oyL',e=>e.replaceChildren(...o.secenek.map((x,i)=>{const y=o.toplam?x.n/o.toplam:0;return E('div',{className:'oy'},E('i',{style:`transform:scaleX(${y})`}),E('span',{textContent:(o.tur==='anket'?i+1+'. ':'')+x.ad}),E('b',{textContent:`${sayi(x.n)}  %${Math.round(y*100)}`}))}),...o.kazanan?[E('p',{className:'kaz',textContent:`Kazanan: ${o.kazanan.ad} (${o.kazanan.aday} aday arasından)`})]:[]))}
+function oyunIz(){const o=SD.etkilesim;return o?[o.tur,o.soru,o.kelime,o.tur==='anket'&&o.secenek.map(x=>x.ad)]:[oyT]}
+
+/* hızlı anket: sohbetin altında hep durur, oyları iki platformdan birlikte toplar */
+let ankA=false,ankSon=''
+const anketAc=(soru,secenek)=>dene({baslat:{tur:'anket',soru,secenek}})
+const HAZIR=[['Gol olur mu?',['Olur','Olmaz']],['Penaltı mı?',['Penaltı','Devam']],['Kırmızı kart mı?',['Kırmızı','Sarı','Kart yok']]]
+async function macAnket(){try{const o=await json(`/ozet?lig=${encodeURIComponent(D.mac.lig)}&id=${encodeURIComponent(D.mac.id)}`),t=y=>o.header.competitions[0].competitors.find(c=>c.homeAway===y).team.displayName;await anketAc('Maçı kim alır?',[t('home'),'Berabere',t('away')])}catch{this.textContent='Maç bilgisi alınamadı'}}
+function ankYeni(){const s=(y,z)=>E('input',{name:'s',placeholder:y,maxLength:40,ariaLabel:z+'. seçenek',autocomplete:'off'}),k=E('div',{className:'iki'},s('Evet',1),s('Hayır',2)),ekle=dugme('Seçenek ekle',function(){k.append(s('Boş bırakabilirsin',k.children.length+1));k.lastChild.focus();this.disabled=k.children.length>4})
+ return [E('form',{className:'fr',onsubmit(e){e.preventDefault();const v=new FormData(this),l=v.getAll('s').map(x=>x.trim());anketAc(v.get('soru'),[l[0]||'Evet',l[1]||'Hayır',...l.slice(2)])}},E('div',{className:'ust2',role:'group',ariaLabel:'Hazır anketler, basınca başlar'},D?.mac&&!D.elle?.aktif&&dugme('Maçı kim alır?',macAnket,{title:'Basınca başlar'}),...HAZIR.map(([a,l])=>dugme(a,()=>anketAc(a,l),{title:'Basınca başlar: '+l.join(', ')}))),E('input',{name:'soru',required:true,pattern:'.*\\S.*',maxLength:80,placeholder:'Kendi sorunu yaz',ariaLabel:'Soru',autocomplete:'off'}),k,E('div',{className:'ust2'},ekle,E('button',{className:'b',ariaPressed:'true',textContent:'Anketi başlat'})))]}
+function ankCiz(){const o=SD.etkilesim,b=$('ankB'),g=$('ankG');b.setAttribute('aria-expanded',ankA);b.setAttribute('aria-pressed',!ankA&&!o);b.textContent=ankA?'Kapat':o?`${o.soru||OY[o.tur]} (${sayi(o.toplam)} oy)`:'Hızlı anket';g.hidden=!ankA
+ const y=!SD.olaylar?'eski':o?'var'+JSON.stringify(oyunIz()):'yeni'+(D?.mac?.id??'')+!!D?.elle?.aktif;if(!ankA){ankSon='';return}
+ if(y===ankSon||y.startsWith('yeni')&&ankSon.startsWith('yeni')&&g.contains(document.activeElement))return;ankSon=y
+ g.replaceChildren(...!SD.olaylar?[bosYazi('Anket sunucunun yeni sürümüyle çalışır. Masaüstündeki "Serotto Yayin Paneli" kısayolunu bir kez aç.')]:o?oyunVar(o):ankYeni());if(dipte&&!durdu)inDibe()}
+$('ankB').onclick=()=>{ankA=!ankA;if(SD)yanCiz()}
 
 /* ---- anı işaretle, kutular, önceki yayınlar ---- */
 const isaretle=()=>{if(!$('anB').disabled)sonuc($('anB'),()=>etki({an:''}),'⚑ İşaretlendi')};$('anB').onclick=isaretle
@@ -273,7 +319,7 @@ $('duzL').append(...Object.entries(KUTU).map(([k,a])=>E('label',{className:'tik'
 $('duzAc').onclick=()=>$('duz').showModal();$('bagAc').onclick=()=>$('bagD').showModal()
 const buyut=k=>document.querySelectorAll('.sut>.k').forEach(x=>{const b=x===k&&!x.classList.contains('buyuk');x.classList.toggle('buyuk',b);const d=x.querySelector('.byt');d.setAttribute('aria-pressed',b);d.ariaLabel=d.title=b?'Küçült (Esc)':'Büyüt'})
 document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>buyut(b.closest('.k')));buyut()
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape')buyut();else if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!e.target.closest('input,textarea,select'))isaretle()})
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape')$('ceza').hidden?buyut():cezaKapat();else if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!e.target.closest('input,textarea,select'))isaretle()})
 $('gecAc').onclick=()=>{const s=E('tr',{},...['Yayın','Süre','Zirve','Ortalama','Mesaj','Yazan kişi'].map(t=>E('th',{scope:'col',textContent:t}))),l=SD?.yayinlar??[];$('gecT').replaceChildren(...l.length?[s,...l.map(y=>E('tr',{},E('th',{scope:'row',textContent:new Date(y.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})}),...[`${Math.floor(y.dk/60)} sa ${y.dk%60} dk`,sayi(y.zirve),sayi(y.ort),sayi(y.mesaj),sayi(y.yazan)].map(t=>E('td',{textContent:t}))))]:[E('tr',{},E('td',{style:'text-align:left;font-weight:400;white-space:normal',textContent:'Henüz kayıt yok. Bundan sonraki her yayın kendiliğinden kaydedilir.'}))]);$('gec').showModal()}
 
 /* ---- ekrandaki maç ve OBS ---- */
@@ -294,9 +340,12 @@ const F=$('kan').querySelector('form');$('kanAc').onclick=()=>{if(!D)return;for(
 $('kan').onclose=async()=>{if($('kan').returnValue==='kaydet')try{D=await json('/durum',{kanal:Object.fromEntries(new FormData(F))})}catch{$('kop').hidden=false}}
 
 /* ---- OBS sohbet linki ---- */
-const O=$('obs').querySelector('form');$('obsAc').onclick=()=>{if(!D)return;O.boy.value=D.sohbet?.boy??26;O.zemin.checked=D.sohbet?.zemin!==false;O.yasak.value=D.sohbet?.yasak??'';O.komut.checked=!!D.sohbet?.komut;O.zil.checked=!!SES.zil;O.oku.checked=!!SES.oku;gizCiz();if(SD?.obs?.dosya)$('obsI').value=SD.obs.dosya+'#panel';document.querySelectorAll('[data-kop]').forEach(b=>b.textContent='Kopyala');$('obs').showModal()}
+const O=$('obs').querySelector('form');$('obsAc').onclick=()=>{if(!D)return;O.boy.value=D.sohbet?.boy??26;O.zemin.checked=D.sohbet?.zemin!==false;O.yasak.value=D.sohbet?.yasak??'';O.komut.checked=!!D.sohbet?.komut;O.zil.checked=!!SES.zil;O.oku.checked=!!SES.oku;gizCiz();banCiz();if(SD?.obs?.dosya)$('obsI').value=SD.obs.dosya+'#panel';document.querySelectorAll('[data-kop]').forEach(b=>b.textContent='Kopyala');$('obs').showModal()}
 O.onchange=e=>{const n=e.target.name;if(n==='zil'||n==='oku'){SES={zil:O.zil.checked,oku:O.oku.checked};sakla('yayinSes',SES);if(SES.zil&&n==='zil')zil()}else ayarla({sohbet:{boy:+O.boy.value,zemin:O.zemin.checked,yasak:O.yasak.value,komut:O.komut.checked}})}
 function gizCiz(){const g=D.sohbet?.gizli??[];$('gizL').replaceChildren(...g.length?[E('b',{textContent:'Gizlenen kişiler'}),...g.map(x=>E('div',{className:'row'},marka(x.p),E('span',{textContent:x.ad,style:'flex:1'}),dugme('Yeniden göster',()=>gizle(x,false))))]:[])}
+function banCiz(not=''){const l=SD?.yasaklar;$('banL').replaceChildren(...!l?[]:[...l.length?[E('b',{textContent:'Banlanan kişiler'}),...l.map(x=>E('div',{className:'row'},marka(x.p),E('span',{textContent:`${x.ad}, ${x.bitis?saat(x.bitis)+' saatine kadar':'kalıcı'}`,style:'flex:1'}),(x.p==='kick'||!x.bitis)&&dugme('Banı kaldır',async function(){this.disabled=true;banCiz(await banIste({p:x.p,uid:x.uid,kaldir:true}))})))]:[],not&&E('p',{role:'alert',className:'kotu',textContent:not}),E('div',{className:'row'},E('span',{textContent:SD.kickBagli?'Kick hesabı bağlı, buradan ban verebilirsin.':'Kick hesabı bağlı değil.',style:'flex:1'}),dugme(SD.kickBagli?'Yeniden bağla':"Kick'i bağla",()=>{$('obs').close();$('kb').showModal()}))].filter(Boolean))}
+const KB=$('kb').querySelector('form');KB.onsubmit=async e=>{if(e.submitter?.value!=='bagla')return;e.preventDefault();const w=open('about:blank');let r;try{r=await json('/kick-bagla',{id:KB.kid.value,secret:KB.gizli.value})}catch{r={hata:'Sunucuya ulaşılamadı.'}}
+ if(r.adres&&w){w.opener=null;w.location.href=r.adres;KB.reset();$('kbU').textContent='';$('kb').close()}else{w?.close();$('kbU').textContent=r.hata||'Tarayıcı yeni sekmeyi engelledi. İzin verip yeniden dene.'}}
 document.querySelectorAll('[data-kop]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.kop);i.select();try{await navigator.clipboard.writeText(i.value);b.textContent='Kopyalandı'}catch{b.textContent='Ctrl+C bas'}})
 
 /* ---- sunucuyu aç: bağlantıyı sunucu.py ilk açılışta Windows'a kaydeder ---- */
