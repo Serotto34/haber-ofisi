@@ -15,83 +15,129 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--act)
 header{flex:none;border-bottom:1px solid var(--line)}header .w{display:flex;gap:6px 20px;align-items:center;padding-block:4px}header img{width:42px;height:42px;object-fit:contain}header a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
 .b{min-height:40px;border-radius:8px;border:1px solid var(--line);background:none;padding:0 12px;font-weight:600;white-space:nowrap}.b:hover{background:var(--hov)}.b[aria-pressed=true],.b[aria-selected=true]{background:var(--act);color:var(--on);border-color:var(--act)}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#ana{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(400px,9fr) minmax(0,11fr);gap:12px;padding-block:12px}
-.k{border-radius:14px;background:var(--panel)}
-/* yayın şeridi */
-#serit{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(200px,1fr) auto;gap:10px 30px;align-items:center;padding:12px 18px}
-#top b{display:block;font:800 60px/.9 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}#top span{color:var(--soft)}
-#pl{display:grid;gap:4px}.p{display:grid;grid-template-columns:28px 74px 74px auto;gap:10px;align-items:center;min-height:32px}.p b{font-size:22px;text-align:right;font-variant-numeric:tabular-nums}.p small{font-size:14px;color:var(--soft);white-space:nowrap}
-.m{flex:none;display:inline-grid;place-items:center;width:24px;height:18px;border-radius:5px;background:var(--yt);color:#fff;font:800 12px/1 "Sofia Sans",sans-serif;vertical-align:-3px}.m.kick{background:var(--kick);color:#0b1a05}
-#gr{position:relative;height:84px}#gr svg{display:block;width:100%;height:100%}#gr p{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);text-align:center}
+#ana{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-block:10px}
+.k{border-radius:12px;background:var(--panel)}
+/* üç sütun: her kutu her zaman ekranda, büyütülebilir, Düzen'den gizlenebilir */
+#tah{flex:1;min-height:0;display:flex;gap:10px}.sut{flex:var(--g) 1 0;display:flex;flex-direction:column;gap:10px;min-height:0}.sut:not(:has(>.k:not([hidden]))){display:none}
+.sut>.k{display:flex;flex-direction:column;overflow:hidden;position:relative;min-height:0}
+#sag,#soh,#yan{flex:1 1 0}#gra{flex:0 0 clamp(150px,27%,240px)}#sag[hidden]+#gra{flex:1}#ista{flex:none}
+.k.buyuk{position:fixed;inset:10px;z-index:5;box-shadow:0 0 0 100vmax var(--bg)}
+.us{flex:none;position:relative;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;min-height:47px;padding:6px 48px 6px 14px;border-bottom:1px solid var(--line)}.us h2{font-size:21px;margin-right:auto}
+.us .b{min-height:34px;padding:0 10px;font-size:15px}.byt{position:absolute;right:6px;top:6px;width:34px;padding:0!important;display:grid;place-items:center}.byt svg{width:16px;height:16px}
+/* özet şeridi */
+#serit{flex:none;display:flex;padding:8px 4px;font-variant-numeric:tabular-nums}
+.h{flex:1 1 auto;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;text-align:left}.h:first-child{border:0}.h small{display:block;font-size:14px;color:var(--soft);white-space:nowrap}.h b{display:block;font:800 26px/1.15 "Sofia Sans Condensed",sans-serif;white-space:nowrap}.h.cok b{font-size:42px;line-height:1}
+.h.cok{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}.h.cok b{grid-row:1/3}.h.cok small{align-self:end}.h.cok small+small{align-self:start}
+#hal::before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:50%;background:var(--soft)}#hal.canli::before{background:var(--red)}button.h:hover{background:var(--hov)}
+.iyi{color:var(--iyi)}.kotu{color:var(--red)}
+.m{flex:none;display:inline-grid;place-items:center;width:24px;height:18px;border-radius:5px;background:var(--yt);color:#fff;font:800 12px/1 "Sofia Sans",sans-serif;vertical-align:middle}.m.kick{background:var(--kick);color:#0b1a05}
+#gr{position:relative;flex:1;min-height:0;margin:6px 12px 8px}#gr svg{display:block;position:absolute;inset:0;width:100%;height:100%}#gr>p{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);text-align:center}
+#gr text{font:13px "Sofia Sans",sans-serif;fill:var(--soft)}
+#lej{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;color:var(--soft)}#lej span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;border-radius:2px;background:var(--r)}#lej .ce::before{height:0;border-radius:0;background:none;border-top:2px dashed var(--soft);vertical-align:3px}
 #ip{position:absolute;top:0;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
-#sy{display:grid;grid-template-columns:repeat(3,auto auto);gap:2px 14px;margin:0;font-variant-numeric:tabular-nums}#sy dt{color:var(--soft)}#sy dd{margin:0;font-weight:700;text-align:right}#sy dd:not(:nth-of-type(3n)){margin-right:12px}
 /* sohbet */
-#soh{display:flex;flex-direction:column;position:relative;overflow:hidden}.us{flex:none;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}.us h2{font-size:24px;margin-right:auto}
+#ara{flex:1 1 110px;max-width:220px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:15px}#suz{flex:1 1 100%;gap:4px;margin-right:-40px}
 #ls{flex:1;overflow:auto;padding:8px 6px;margin:0;list-style:none;scrollbar-width:thin;overflow-anchor:none;overflow-wrap:anywhere}
 #ls li{position:relative;padding:5px 10px;border-radius:8px;font-size:18px;line-height:1.38}#ls li:hover,#ls li:focus-within{background:var(--hov)}
-#ls .ad{font-weight:700;margin:0 2px 0 6px}#ls i{font:700 12px/1 "Sofia Sans",sans-serif;padding:2px 5px;border-radius:4px;border:1px solid var(--soft);color:var(--soft);margin-left:6px;vertical-align:2px}#ls i.g{border-color:var(--iki);color:var(--iki)}
+#ls .ad{font-weight:700;margin:0 2px 0 6px;padding:0;border:0;background:none;text-align:left}#ls .ad:hover{text-decoration:underline}#ls i{font:700 12px/1 "Sofia Sans",sans-serif;padding:2px 5px;border-radius:4px;border:1px solid var(--soft);color:var(--soft);margin-left:6px;vertical-align:2px}#ls i.g{border-color:var(--iki);color:var(--iki)}
 #ls img{height:26px;vertical-align:-6px}
 #ls .destek{margin:4px 0;background:color-mix(in srgb,var(--iki) 16%,var(--panel));box-shadow:inset 0 0 0 1px var(--iki)}#ls .destek strong{display:block;color:var(--iki)}
 #ls .soru{background:color-mix(in srgb,var(--act) 15%,transparent)}
-#ls .yy{position:absolute;right:6px;top:2px;min-height:32px;font-size:14px;background:var(--bg);opacity:0}#ls li:hover .yy,#ls .yy:focus-visible,#ls .yy.ok{opacity:1}@media(hover:none){#ls .yy{opacity:1;position:static;margin-left:8px}}
+#ls .yy{position:absolute;right:6px;top:2px;display:flex;gap:4px;opacity:0}#ls .yy .b{min-height:30px;padding:0 9px;font-size:14px;background:var(--bg)}#ls .yy .b:hover{background:var(--hov)}#ls li:hover .yy,#ls .yy:focus-within,#ls .yy.ok{opacity:1}@media(hover:none){#ls .yy{opacity:1;position:static;margin-top:4px}}
 #asagi{position:absolute;bottom:14px;left:50%;translate:-50% 0;background:var(--act);color:var(--on);border:0;box-shadow:0 6px 20px #0008}#asagi:hover{background:var(--act)}
 .bosl{padding:24px 16px;color:var(--soft)}
-/* sağ taraf */
-#on{flex:1;overflow:auto;padding:14px 16px 18px;scrollbar-width:thin}#on h3{font:800 20px/1.1 "Sofia Sans Condensed",sans-serif;margin:20px 0 8px}
-#ek{position:relative;aspect-ratio:16/9;max-height:52dvh;margin:10px auto 0;border-radius:10px;overflow:hidden;background:#000 center/cover;display:grid;place-items:center;color:#fff}#ek iframe{position:absolute;inset:0;width:100%;height:100%}
+/* yayın kutusu */
+#on{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px}#on .b{min-height:34px;font-size:15px}
+#ekk{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+#ek{position:relative;aspect-ratio:16/9;width:min(100%,calc(100cqh*16/9));border-radius:10px;overflow:hidden;background:#000 center/cover;display:grid;place-items:center;color:#fff}#ek iframe{position:absolute;inset:0;width:100%;height:100%}
 #oyna{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 24px;border:0;border-radius:28px;background:var(--act);color:var(--on);font-size:18px;font-weight:700}#ek p{padding:16px;text-align:center}
-#on table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#on th,#on td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}#on th:first-child{text-align:left;font-weight:400;color:var(--soft)}#on td{font-weight:700}#on td small{font-weight:400;color:var(--soft);margin-left:6px}#on .soft{font-size:14px;margin-top:8px}
+#yb{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}a.b{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+#sag iframe{flex:1;width:100%;border:0;background:var(--bg)}#sag #ek iframe{height:100%}
+/* tablolar */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:3px 14px 3px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child{padding-left:14px;text-align:left;font-weight:400;color:var(--soft);white-space:nowrap}td{font-weight:700;white-space:nowrap}td small{font-weight:400;color:var(--soft);margin-left:6px}#ist tr:last-child>*{border:0;padding-bottom:7px}
 #bag{list-style:none;margin:0;padding:0}#bag li{display:grid;grid-template-columns:20px minmax(110px,auto) 1fr;gap:10px;padding:7px 6px;border-bottom:1px solid var(--line)}#bag span:last-child{text-align:right;color:var(--soft)}.is{font-weight:800;color:var(--soft)}.is.iyi{color:var(--iyi)}.is.kotu{color:var(--red)}
 .kopya{display:flex;gap:6px}.kopya input{flex:1}
-#sag{display:flex;flex-direction:column;overflow:hidden}#sag iframe{flex:1;width:100%;border:0;background:var(--bg)}
-dialog.pn{width:min(430px,calc(100vw - 28px));padding:18px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px}dialog.pn::backdrop{background:#0009}dialog.pn form{display:grid;gap:12px}dialog.pn label{display:grid;gap:4px;font-weight:600}dialog.pn small{font-weight:400;color:var(--soft)}dialog.pn input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+/* akış, anlar, sıra, etkileşim, kişiler */
+#yan .us{padding-left:8px;gap:4px}.sy{min-width:18px;margin-left:5px;padding:1px 5px;border-radius:9px;background:var(--iki);color:#1a1200;font-size:12px;font-weight:800}
+.yer{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:8px 10px}.yer ul{list-style:none;margin:0;padding:0}.yer li{display:flex;gap:8px;align-items:center;padding:4px;border-radius:8px;overflow-wrap:anywhere}.yer li:hover{background:var(--hov)}.yer li>.g1{flex:1}.yer time,.yer .z{flex:none;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}.yer .b{min-height:34px;font-size:15px}.yer .bosl{padding:12px 6px}
+.im{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--bg);font-weight:800;font-size:14px}.im.destek{background:var(--iki);color:#1a1200}.im.patlama,.im.an{background:var(--act);color:var(--on)}
+.yer li input{flex:1;min-height:32px;border:1px solid transparent;border-radius:6px;background:none;padding:0 6px}.yer li input:hover,.yer li input:focus{border-color:var(--line);background:var(--bg)}
+.ust2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.fr{display:grid;gap:8px}.fr label{display:grid;gap:3px;font-size:15px;font-weight:600}.fr input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
+.oy{position:relative;display:flex;gap:8px;align-items:center;min-height:34px;margin-top:5px;padding:0 10px;border-radius:7px;background:var(--bg);overflow:hidden;font-variant-numeric:tabular-nums}.oy i{position:absolute;inset:0;transform-origin:0 50%;background:color-mix(in srgb,var(--act) 38%,transparent)}.oy span,.oy b{position:relative}.oy span{flex:1}
+.kaz{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--iki);color:#1a1200;font-size:20px;font-weight:800}
+#kart ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}#kart li{padding:4px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#kart time{color:var(--soft);font-size:14px;margin-right:8px}
+.tik{display:flex!important;grid-template-columns:none;align-items:center;gap:10px!important}.tik input{width:22px;min-height:22px!important;flex:none}
+dialog.pn{width:min(var(--dg,430px),calc(100vw - 28px));max-height:calc(100dvh/var(--z,1) - 28px);overflow:auto;padding:18px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px}dialog.pn::backdrop{background:#0009}dialog.pn form{display:grid;gap:12px}dialog.pn label{display:grid;gap:4px;font-weight:600}dialog.pn small{font-weight:400;color:var(--soft)}dialog.pn input{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
 #yok{margin:auto;padding:24px;max-width:470px;text-align:center}#yok h1{font-size:28px;margin-bottom:8px}#yok p{margin-bottom:12px;color:var(--soft)}
 #kop{flex:none;padding:8px 16px;background:var(--red);color:#2b0508;font-weight:700;text-align:center}
-@media(max-width:1250px){#serit{grid-template-columns:auto 1fr auto}#gr{grid-column:1/-1;grid-row:2;height:64px}}
-@media(max-width:640px){header nav.ana{display:none!important}#sy{grid-template-columns:repeat(2,auto auto)}#sy dd:not(:nth-of-type(3n)){margin-right:0}}
-@media(max-width:900px){body{height:auto;overflow:auto}#ana{display:flex;flex-direction:column}#serit{display:flex;flex-wrap:wrap}#gr{flex:1 1 100%}#soh,#sag{height:80dvh}}
+@media(max-width:1500px){#yan .us .b:not(.byt),#suz .b{padding:0 8px;font-size:14px}}
+@media(max-height:760px) and (min-width:1181px){#ist :is(th,td){padding-block:1px}}
+@media(max-width:1180px){body{height:auto;min-height:calc(100dvh/var(--z,1));overflow:auto}header nav.ana{order:9}#serit{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px 0}.h.cok{grid-column:span 2}#tah{flex-wrap:wrap}.sut{flex:1 1 calc(50% - 5px);height:min(860px,calc(100dvh/var(--z,1) - 90px))}.sut:last-child{flex-basis:100%;height:auto}#yan{flex:none;height:420px}}
+@media(max-width:1000px){header .w{flex-wrap:wrap;gap:4px 8px}header nav.ana{width:100%}#serit{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
+@media(max-width:760px){.sut{flex-basis:100%;height:80dvh}.sut:has(#soh){order:-1}.sut:last-child{order:0;height:auto}.us h2{flex:1 1 auto}#gra{flex:0 0 190px}header nav.ana{display:none!important}}
 </style><script src="tema.js"></script></head><body>
-<header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.webp" alt=""></a><nav class="ana" aria-label="Sayfalar"><a href="./">Haberler</a><a href="takip.html">Maç<span> Takip</span></a><a href="taktik.html">Taktik<span> Tahtası</span></a><a href="oyuncu.html">Oyuncu<span> Analiz</span></a></nav><button type="button" class="b" id="kanAc" style="margin-left:auto">Kanallar</button></div></header>
+<header><div class="w"><a href="./" class="ev" aria-label="Ana sayfa"><img src="logo.webp" alt=""></a><nav class="ana" aria-label="Sayfalar"><a href="./">Haberler</a><a href="takip.html">Maç<span> Takip</span></a><a href="taktik.html">Taktik<span> Tahtası</span></a><a href="oyuncu.html">Oyuncu<span> Analiz</span></a></nav><button type="button" class="b" id="anB" style="margin-left:auto" title="Kısayol: M" disabled>⚑ Anı işaretle</button><button type="button" class="b" id="duzAc">Düzen</button><button type="button" class="b" id="kanAc">Kanallar</button></div></header>
 <p id="kop" role="alert" hidden>Yayın sunucusuna ulaşılamıyor. Ekrandaki sayılar ve sohbet eski. <button type="button" class="b ac">Sunucuyu aç</button></p>
 <main id="yok" role="status" hidden><h1>Yayın sunucusu açılıyor</h1><p>Tarayıcı izin isterse "Aç"a bas. "Her zaman izin ver"i işaretlersen bir daha sormaz.</p><p><button type="button" class="b ac" aria-pressed="true">Sunucuyu aç</button></p><p>Açılmazsa masaüstündeki "Serotto Yayin Paneli" kısayolunu bir kez aç; bu düğme ondan sonra çalışır.</p><p>Düğmeye bastıktan 3 saniye sonra panel açılır. Gelmezse <a href="http://127.0.0.1:8765/site/yayin.html">paneli doğrudan aç</a>.</p></main>
 <main id="ana" class="w" hidden>
- <section id="serit" class="k" aria-label="Yayın durumu">
-  <div id="top"><b id="tp">–</b><span id="tpA">toplam izleyen</span></div>
-  <div id="pl"></div>
-  <div id="gr"></div>
-  <dl id="sy"><dt>Süre</dt><dd id="sure">–</dd><dt>Beğeni</dt><dd id="beg">–</dd><dt>Giren</dt><dd id="gir">–</dd><dt>Zirve</dt><dd id="zirve">–</dd><dt>Mesaj/dk</dt><dd id="hiz">0</dd><dt>Çıkan</dt><dd id="cik">–</dd></dl>
+ <section id="serit" class="k" aria-label="Yayın özeti">
+  <div class="h"><small id="sure">Yayın</small><b id="hal">Kapalı</b></div>
+  <div class="h cok"><b id="tp">–</b><small>Toplam izleyen</small><small id="kiyas"></small></div>
+  <div class="h" id="hyoutube"><small></small><b>–</b></div><div class="h" id="hkick"><small></small><b>–</b></div>
+  <div class="h"><small>Zirve</small><b id="zirve">–</b></div><div class="h"><small>Beğeni</small><b id="beg">–</b></div><div class="h"><small>Kick takipçi</small><b id="tak">–</b></div>
+  <div class="h"><small>Mesaj/dk</small><b id="hiz">0</b></div><div class="h" title="15 saniyede bir izlenme farkından hesaplanır, gerçek sayı daha yüksektir."><small>Giren / çıkan</small><b id="gir">–</b></div>
+  <button type="button" class="h" id="bagAc"><small>Bağlantı</small><b id="bagO">–</b></button>
  </section>
- <section id="soh" class="k" aria-label="Ortak sohbet">
-  <div class="us"><h2>Sohbet</h2><div class="row" id="suz" role="group" aria-label="Sohbeti süz"></div><button type="button" class="b" id="obsAc">OBS'e ekle</button></div>
-  <ol id="ls" tabindex="0" aria-label="Mesajlar"></ol>
-  <button type="button" class="b" id="asagi" hidden></button>
- </section>
- <section id="sag" class="k">
-  <div class="us"><h2 id="sagB">Ekrandaki maç</h2><div class="row" role="tablist" aria-label="Sağ panel"><button type="button" class="b" role="tab" data-t="on" aria-controls="on">Canlı Önizleme</button><button type="button" class="b" role="tab" data-t="mac" aria-controls="macF">Maç</button><button type="button" class="b" role="tab" data-t="obs" aria-controls="obsF">OBS kumandası</button></div></div>
+ <div id="tah">
+ <div class="sut" style="--g:40">
+ <section id="sag" class="k" aria-label="Yayın">
+  <div class="us"><h2 id="sagB">Yayın</h2><div class="row" role="tablist" aria-label="Yayın kutusu"><button type="button" class="b" role="tab" data-t="on" aria-controls="on">Canlı Önizleme</button><button type="button" class="b" role="tab" data-t="mac" aria-controls="macF">Maç</button><button type="button" class="b" role="tab" data-t="obs" aria-controls="obsF">OBS kumandası</button></div><button type="button" class="b byt" aria-label="Büyüt" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2L9.500 6.500M2 14l4.500-4.500"/></svg></button></div>
   <div id="on" hidden>
-   <div class="row"><div class="row" id="onP" role="group" aria-label="Önizleme platformu"></div><button type="button" class="b" id="dur" style="margin-left:auto" hidden>Durdur</button></div>
-   <div id="ek"></div>
-   <h3>Yayın istatistikleri</h3><table id="ist"></table>
-   <p class="soft">YouTube ve Kick kimin girip çıktığını vermez. Giren ve çıkan, 15 saniyede bir izlenme farkından hesaplanır; gerçek sayı daha yüksektir. Kick'te beğeni yoktur.</p>
-   <h3>Bağlantı durumu</h3><ul id="bag"></ul>
+   <div class="row"><div class="row" id="onP" role="group" aria-label="Önizleme platformu"></div><button type="button" class="b" id="dur" hidden>Durdur</button><a class="b" id="yonet" target="_blank" rel="noopener" style="margin-left:auto"></a></div>
+   <div id="ekk"><div id="ek"></div></div><p id="yb"></p>
   </div>
   <p class="bosl" id="macYok" hidden></p>
   <iframe id="macF" title="Ekrandaki maçın bilgileri" hidden></iframe>
   <iframe id="obsF" title="OBS kumandası" allow="clipboard-write; local-network-access; loopback-network" hidden></iframe>
  </section>
+ <section id="gra" class="k" aria-label="İzlenme grafiği"><div class="us"><h2>İzlenme</h2><div id="lej"></div><button type="button" class="b byt" aria-label="Büyüt" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2L9.500 6.500M2 14l4.500-4.500"/></svg></button></div><div id="gr"></div></section>
+ </div>
+ <div class="sut" style="--g:32">
+ <section id="soh" class="k" aria-label="Ortak sohbet">
+  <div class="us"><h2>Sohbet</h2><input id="ara" type="search" placeholder="Mesaj ya da kişi ara" aria-label="Mesaj ya da kişi ara"><button type="button" class="b" id="durak" aria-pressed="false">Duraklat</button><button type="button" class="b" id="obsAc">Ayarlar</button><button type="button" class="b byt" aria-label="Büyüt" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2L9.500 6.500M2 14l4.500-4.500"/></svg></button><div class="row" id="suz" role="group" aria-label="Sohbeti süz"></div></div>
+  <ol id="ls" tabindex="0" aria-label="Mesajlar"></ol>
+  <button type="button" class="b" id="asagi" hidden></button>
+ </section>
+ </div>
+ <div class="sut" style="--g:28">
+ <section id="ista" class="k" aria-label="Yayın istatistikleri"><div class="us"><h2>İstatistikler</h2><button type="button" class="b" id="gecAc">Önceki yayınlar</button><button type="button" class="b byt" aria-label="Büyüt" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2L9.500 6.500M2 14l4.500-4.500"/></svg></button></div><table id="ist"></table></section>
+ <section id="yan" class="k" aria-label="Yayın araçları"><div class="us"><div class="row" role="tablist" aria-label="Yayın araçları" id="yanS" style="gap:4px"></div><button type="button" class="b byt" aria-label="Büyüt" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2L9.500 6.500M2 14l4.500-4.500"/></svg></button></div><div class="yer" id="yer" role="tabpanel"></div></section>
+ </div>
+ </div>
 </main>
+<dialog id="bagD" class="pn" aria-labelledby="bagB"><form method="dialog"><h2 id="bagB">Bağlantı durumu</h2><ul id="bag"></ul><div class="row" style="justify-content:flex-end"><button class="b">Kapat</button></div></form></dialog>
+<dialog id="gec" class="pn" style="--dg:640px" aria-labelledby="gecB"><form method="dialog"><h2 id="gecB">Önceki yayınlar</h2><div style="overflow:auto"><table id="gecT"></table></div><p class="soft">İzleyen sayıları YouTube ve Kick toplamıdır. 5 dakikadan kısa yayınlar listeye girmez.</p><div class="row" style="justify-content:flex-end"><button class="b">Kapat</button></div></form></dialog>
+<dialog id="kart" class="pn" aria-label="Kişi bilgisi"><form method="dialog"></form></dialog>
+<dialog id="duz" class="pn" aria-labelledby="duzB"><form method="dialog"><h2 id="duzB">Düzen</h2><p class="soft">Ekranda kalacak kutuları seç. Bir kutuyu tek başına görmek için sağ üstündeki oka bas, Esc ile dön.</p><div id="duzL" class="fr"></div><div class="row" style="justify-content:flex-end"><button class="b">Kapat</button></div></form></dialog>
 <dialog id="kan" class="pn" aria-labelledby="kanB"><form method="dialog"><h2 id="kanB">Kanallar</h2>
  <label>YouTube<input name="youtube" placeholder="@serotto" pattern="@[\w.\-]{3,30}|channel/UC[\w\-]{22}" title="@ ile başlayan kanal adı"></label>
  <label>Kick<input name="kick" placeholder="serotto" pattern="[\w\-]{3,40}" title="Kick kanal adı, link değil"></label>
  <label>YouTube yayın linki<input name="ytVideo" placeholder="Boş bırak"><small>Yalnız liste dışı yayında gerekir. Açık yayın kendiliğinden bulunur.</small></label>
  <div class="row" style="justify-content:flex-end"><button class="b" value="yok" formnovalidate>Vazgeç</button><button class="b" value="kaydet" aria-pressed="true">Kaydet</button></div></form></dialog>
-<dialog id="obs" class="pn" aria-labelledby="obsB"><form method="dialog"><h2 id="obsB">OBS'e ekle</h2>
+<dialog id="obs" class="pn" aria-labelledby="obsB"><form method="dialog"><h2 id="obsB">Sohbet ayarları</h2>
+ <label>Yasak kelimeler<input name="yasak" placeholder="virgülle ayır" autocomplete="off"><small>Bu kelimelerin geçtiği mesajlar panelde de OBS'te de görünmez.</small></label>
+ <label class="tik"><input type="checkbox" name="komut"> ! ile başlayan komutları gizle</label>
+ <div id="gizL" class="fr"></div>
+ <label class="tik"><input type="checkbox" name="zil"> Destek gelince zil çal</label>
+ <label class="tik"><input type="checkbox" name="oku"> Destek mesajını sesli oku</label>
+ <p class="soft">Ses bu bilgisayardan çıkar. OBS masaüstü sesini alıyorsa izleyici de duyar.</p>
+ <h2 style="font-size:20px">OBS'e ekle</h2>
  <label for="obsI">OBS paneli: sohbet ve izlenme (yalnız sen görürsün)</label><div class="kopya"><input id="obsI" readonly value="http://127.0.0.1:8765/sohbet.html"><button type="button" class="b" data-kop="obsI" aria-pressed="true">Kopyala</button></div>
  <p class="soft">OBS'in üst menüsünde Paneller, Özel Tarayıcı Panelleri: ad yaz, linki yapıştır, Uygula.</p>
  <label for="obsL">Sahne kaynağı: yalnız sohbet (izleyici görür)</label><div class="kopya"><input id="obsL" readonly value="http://127.0.0.1:8765/sohbet.html?yayin=1"><button type="button" class="b" data-kop="obsL">Kopyala</button></div>
  <p class="soft">OBS'te Kaynaklar, +, Tarayıcı. Genişliği 500, yüksekliği 800 yap. Zemini saydamdır. OBS'i sunucudan önce açıyorsan "Yerel dosya" seçip Canlı Yayın Overlay klasöründeki obs-sohbet.html dosyasını ekle.</p>
  <label>Yazı boyu<input type="range" name="boy" min="16" max="48" step="2" style="padding:0"></label>
- <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="zemin" style="width:22px;min-height:22px"> Mesajların arkasında koyu kutu</label>
+ <label class="tik"><input type="checkbox" name="zemin"> Mesajların arkasında koyu kutu</label>
  <div class="row" style="justify-content:flex-end"><button class="b">Kapat</button></div></form></dialog>
 <script>
 // Sohbet, izlenme ve OBS durumu yayın bilgisayarındaki sunucudan gelir (Canlı Yayın Overlay/sunucu.py). Başka bilgisayarda yalnız "sunucu kapalı" görünür.
@@ -101,66 +147,134 @@ const sayi=n=>n==null?'–':n.toLocaleString('tr-TR'),saat=t=>new Date(t).toLoca
 const json=async(y,g)=>{const r=await fetch(PORT_YEREL+y,{signal:AbortSignal.timeout(6000),...g&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(g)}});if(!r.ok)throw Error(r.status);return r.json()}
 
 /* ---- sohbet ---- */
-const ROZET={sahip:'Yayıncı',mod:'Mod',onay:'Onaylı',vip:'VIP',og:'OG',uye:'Üye',hediye:'Hediyeci'},SUZ={hepsi:['Hepsi',()=>true],youtube:['YouTube',m=>m.p==='youtube'],kick:['Kick',m=>m.p==='kick'],soru:['Sorular',m=>m.soru],destek:['Destek',m=>m.tur==='destek']}
-let M=[],suz='hepsi',dipte=true,yeni=0
+const ROZET={sahip:'Yayıncı',mod:'Mod',onay:'Onaylı',vip:'VIP',og:'OG',uye:'Üye',hediye:'Hediyeci'},SUZ={hepsi:['Hepsi',()=>true],youtube:['YouTube',m=>m.p==='youtube'],kick:['Kick',m=>m.p==='kick'],soru:['Sorular',m=>m.soru],destek:['Destek',m=>m.tur==='destek'],ilk:['Yeni gelen',m=>m.ilk]}
+let M=[],suz='hepsi',dipte=true,yeni=0,durdu=false,aranan=''
 const duz=m=>m.parca.map(x=>x.r?'':x.y).join('').replace(/\s+/g,' ').trim()
 const resim=u=>/^https:\/\//.test(u)
-function satir(m){const li=E('li',{className:m.tur==='destek'?'destek':m.soru&&suz!=='soru'?'soru':'',title:saat(m.t)},marka(m.p),...[...new Set(m.rozet)].map(r=>E('i',{className:r==='sahip'||r==='mod'?'g':'',textContent:ROZET[r]})),E('span',{className:'ad',textContent:m.ad}),' ',m.ozet&&E('strong',{textContent:m.ozet}),...m.parca.map(x=>x.r&&resim(x.r)?E('img',{src:x.r,alt:x.y,title:x.y,loading:'lazy',referrerPolicy:'no-referrer'}):x.y))
- const metin=duz(m)||m.ozet
- if(metin)li.append(E('button',{type:'button',className:'b yy',textContent:'Yayında göster',ariaLabel:m.ad+' mesajını yayında göster',async onclick(){this.classList.add('ok');try{await json('/durum',{popup:{tip:'SOHBET',ad:m.ad,p:m.p,metin:metin.slice(0,180)}});this.textContent='Yayında'}catch{this.textContent='Gönderilemedi'}setTimeout(()=>{this.textContent='Yayında göster';this.classList.remove('ok')},2500)}}))
+const kucuk=x=>x.toLocaleLowerCase('tr')
+/* sohbet.html'deki kuralın aynısı: gizlenen kişi, yasak kelime, ! komutu */
+const gizliMi=m=>{const a=D?.sohbet??{},y=kucuk(duz(m));return (a.gizli??[]).some(g=>g.p===m.p&&g.uid===m.uid)||a.komut&&m.tur==='mesaj'&&y[0]==='!'||kucuk(a.yasak||'').split(',').some(k=>k.trim()&&y.includes(k.trim()))}
+const uyar=m=>SUZ[suz][1](m)&&!gizliMi(m)&&(!aranan||kucuk(m.ad+' '+duz(m)).includes(aranan))
+const sonuc=async(b,is_,tamam)=>{const y=b.textContent;try{await is_();b.textContent=tamam}catch{b.textContent='Olmadı'}setTimeout(()=>b.textContent=y,2000)}
+const goster=x=>json('/durum',{popup:{tip:'SOHBET',ad:x.ad,p:x.p,metin:x.metin}})
+function satir(m){const li=E('li',{className:m.tur==='destek'?'destek':m.soru&&suz!=='soru'?'soru':'',title:saat(m.t)},marka(m.p),...[...new Set(m.rozet)].map(r=>E('i',{className:r==='sahip'||r==='mod'?'g':'',textContent:ROZET[r]})),m.ilk&&E('i',{className:'g',textContent:'İlk kez yazıyor'}),E('button',{type:'button',className:'ad',textContent:m.ad,onclick:()=>kartAc(m)}),' ',m.ozet&&E('strong',{textContent:m.ozet}),...m.parca.map(x=>x.r&&resim(x.r)?E('img',{src:x.r,alt:x.y,title:x.y,loading:'lazy',referrerPolicy:'no-referrer'}):x.y))
+ const x={id:m.id,ad:m.ad,p:m.p,metin:(duz(m)||m.ozet||'').slice(0,180)}
+ if(x.metin)li.append(E('span',{className:'yy'},E('button',{type:'button',className:'b',textContent:'Sıraya al',ariaLabel:m.ad+' mesajını sıraya al',onclick(){if(!SIRA.some(s=>s.id===x.id)){SIRA.push(x);siraSakla()}sonuc(this,async()=>{},'Sırada')}}),E('button',{type:'button',className:'b',textContent:'Yayında göster',ariaLabel:m.ad+' mesajını yayında göster',onclick(){sonuc(this,()=>goster(x),'Yayında')}})))
  li.dataset.id=m.id;return li}
 const inDibe=()=>{const l=$('ls');l.scrollTop=l.scrollHeight;dipte=true;yeni=0;$('asagi').hidden=true}
-function bosYaz(){const l=$('ls');l.querySelector('.bosl')?.remove();if(!l.children.length)l.append(E('li',{className:'bosl',textContent:suz==='hepsi'?'Henüz mesaj yok. YouTube ve Kick sohbeti burada birleşir.':`"${SUZ[suz][0]}" için mesaj yok.`}))}
-function hepsiniCiz(){$('ls').replaceChildren(...M.filter(SUZ[suz][1]).slice(-300).map(satir));bosYaz();inDibe();document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===suz))}
+function bosYaz(){const l=$('ls');l.querySelector('.bosl')?.remove();if(!l.children.length)l.append(E('li',{className:'bosl',textContent:aranan?'Aramana uyan mesaj yok.':suz==='hepsi'?'Henüz mesaj yok. YouTube ve Kick sohbeti burada birleşir.':`"${SUZ[suz][0]}" için mesaj yok.`}))}
+function hepsiniCiz(){$('ls').replaceChildren(...M.filter(uyar).slice(-300).map(satir));bosYaz();if(!durdu)inDibe();document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===suz))}
 function mesajAl(l){if(!l.length)return;let n=0;const f=document.createDocumentFragment()
  for(const m of l){if(m.sil){M=M.filter(x=>x.id!==m.id);$('ls').querySelector(`[data-id="${CSS.escape(m.id)}"]`)?.remove();continue}
-  m.soru=m.tur==='mesaj'&&/\?(\s|$)/.test(duz(m));M.push(m);if(SUZ[suz][1](m)){f.append(satir(m));n++}}
+  m.soru=m.tur==='mesaj'&&/\?(\s|$)/.test(duz(m));M.push(m);if(m.tur==='destek'&&m.t>Date.now()-3e4&&!gizliMi(m))sesVer(m);if(uyar(m)){f.append(satir(m));n++}}
  M=M.slice(-500);const L=$('ls'),tut=L.scrollTop;if(n)L.querySelector('.bosl')?.remove();L.append(f)
- if(dipte){while(L.children.length>300)L.firstChild.remove();inDibe()}else{L.scrollTop=tut;if(n){yeni+=n;$('asagi').textContent=yeni+' yeni mesaj';$('asagi').hidden=false}}bosYaz()}
+ if(dipte&&!durdu){while(L.children.length>300)L.firstChild.remove();inDibe()}else{L.scrollTop=tut;if(n){yeni+=n;$('asagi').textContent=yeni+' yeni mesaj';$('asagi').hidden=false}}bosYaz()}
 $('suz').append(...Object.entries(SUZ).map(([k,[a]])=>{const b=E('button',{type:'button',className:'b',textContent:a,onclick(){suz=k;hepsiniCiz()}});b.dataset.s=k;return b}))
-$('ls').addEventListener('scroll',()=>{const l=$('ls');dipte=l.scrollHeight-l.scrollTop-l.clientHeight<60;if(dipte){yeni=0;$('asagi').hidden=true}},{passive:true});$('asagi').onclick=inDibe
+$('ls').addEventListener('scroll',()=>{const l=$('ls');dipte=l.scrollHeight-l.scrollTop-l.clientHeight<60;if(dipte&&!durdu){yeni=0;$('asagi').hidden=true}},{passive:true});const durakla=x=>{durdu=x;$('durak').textContent=x?'Devam et':'Duraklat';$('durak').setAttribute('aria-pressed',x);if(!x)inDibe()}
+$('asagi').onclick=()=>durakla(false);$('durak').onclick=()=>durakla(!durdu);$('ara').oninput=e=>{aranan=kucuk(e.target.value.trim());hepsiniCiz()}
+
+/* ---- kişi kartı ---- */
+function kartAc(m){const b=M.filter(x=>x.p===m.p&&(m.uid?x.uid===m.uid:x.ad===m.ad)),s=b.at(-1)??m,n=SD?.enler?.find(e=>e[0]===m.p&&e[1]===m.uid)?.[3]??Math.max(m.kac||0,s.kac||0),g=D.sohbet?.gizli,giz=g?.some(x=>x.p===m.p&&x.uid===m.uid),y=m.yayin??s.yayin
+ $('kart').firstChild.replaceChildren(E('h2',{},marka(m.p),' '+m.ad),E('p',{className:'soft',textContent:[n&&`Bu yayında ${n} mesaj yazdı.`,y?`Önceki ${y} yayında da buradaydı.`:s.ilk||m.ilk?'Kayıtlı yayınlarda ilk kez yazıyor.':''].filter(Boolean).join(' ')}),E('ul',{},...b.slice(-10).map(x=>E('li',{},E('time',{textContent:saat(x.t)}),duz(x)||x.ozet||'Emoji'))),
+  E('div',{className:'row',style:'justify-content:flex-end'},m.uid&&g&&E('button',{className:'b',textContent:giz?'Yeniden göster':'Mesajlarını gizle',onclick:()=>gizle(m,!giz)}),m.uid&&E('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Kanalını aç',href:m.p==='kick'?'https://kick.com/'+encodeURIComponent(m.ad):'https://www.youtube.com/channel/'+encodeURIComponent(m.uid)}),E('button',{className:'b',textContent:'Kapat'})))
+ $('kart').showModal()}
+const ayarla=async g=>{try{D=await json('/durum',g)}catch{$('kop').hidden=false}}
+const gizle=(m,x)=>ayarla({sohbet:{gizli:[...D.sohbet.gizli.filter(g=>g.p!==m.p||g.uid!==m.uid),...x?[{p:m.p,uid:m.uid,ad:m.ad}]:[]]}}).then(gizCiz)
+
+/* ---- destek sesi: ayar bu tarayıcıda durur, kapalı başlar ---- */
+const oku=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}},sakla=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+let SES=oku('yayinSes',{}),ac=null
+function zil(){ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1320,t+.12);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)}
+function sesVer(m){if(SES.zil)zil();if(SES.oku)speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(`${m.ad}. ${m.ozet||''}. ${duz(m)}`.slice(0,250)),{lang:'tr-TR'}))}
 
 /* ---- izlenme ---- */
 let G=[]
+const sureYaz=s=>`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,0)}:${String(s%60).padStart(2,0)}`,tplm=g=>(g[1]||0)+(g[2]||0)
 function izlenme(d){const P=d.platform,ac=Object.keys(AD).filter(p=>P[p].canli),t=ac.reduce((a,p)=>a+(P[p].izleyici||0),0)
- $('tp').textContent=ac.length?sayi(t):'–';$('tpA').textContent=ac.length?'toplam izleyen':'Yayın kapalı';document.title=ac.length?sayi(t)+' izleyen':'Serotto'
- $('pl').replaceChildren(...Object.keys(AD).map(p=>{const x=P[p];return E('div',{className:'p',title:x.baslik||''},marka(p),E('span',{textContent:AD[p]}),E('b',{textContent:x.canli?sayi(x.izleyici):'–'}),E('small',{textContent:x.hata?'Bağlanamadı, yeniden deniyor':!x.canli?'Kapalı'+(x.takipci?`, ${sayi(x.takipci)} takipçi`:''):x.sohbet==='acik'?`%${t?Math.round(100*(x.izleyici||0)/t):0} payı var`:x.sohbet==='yok'?'Sohbet kapalı':'Sohbet bağlanıyor'}))}))
- const b=Math.min(...ac.map(p=>P[p].baslangic||Infinity)),s=Math.max(0,Math.floor((Date.now()-b)/1000));$('sure').textContent=isFinite(b)?`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,0)}:${String(s%60).padStart(2,0)}`:'–'
- $('hiz').textContent=sayi(M.filter(m=>m.t>Date.now()-6e4).length)
- const z=Math.max(ac.length?t:0,...d.gecmis.map(g=>g[1]+g[2]));$('zirve').textContent=z?sayi(z):'–'
- const a=akis(d.gecmis);$('gir').textContent=a?a.youtube[0]+a.kick[0]+'+':'–';$('cik').textContent=a?a.youtube[1]+a.kick[1]+'+':'–';$('beg').textContent=sayi(P.youtube.begeni)
+ $('tp').textContent=ac.length?sayi(t):'–';document.title=ac.length?sayi(t)+' izleyen':'Serotto';$('hal').textContent=ac.length?'CANLI':'Kapalı';$('hal').className=ac.length?'canli':''
+ for(const p in AD){const x=P[p],h=$('h'+p);h.title=x.baslik||'';h.lastChild.textContent=x.canli?sayi(x.izleyici):'–';h.firstChild.replaceChildren(marka(p),' '+(x.hata?'Bağlanamadı':!x.canli?'Kapalı':t&&ac.length>1?`%${Math.round(100*(x.izleyici||0)/t)} payı`:AD[p]))}
+ const b=Math.min(...ac.map(p=>P[p].baslangic||Infinity));$('sure').textContent=isFinite(b)?sureYaz(Math.max(0,Math.floor((Date.now()-b)/1000))):'Yayın'
+ $('hiz').textContent=sayi(M.filter(m=>m.t>Date.now()-6e4).length);$('beg').textContent=sayi(P.youtube.begeni);$('tak').textContent=sayi(P.kick.takipci);$('anB').disabled=!ac.length||!d.olaylar
+ const z=Math.max(ac.length?t:0,...d.gecmis.map(tplm));$('zirve').textContent=z?sayi(z):'–'
+ const a=akis(d.gecmis);$('gir').textContent=a?`${sayi(a.youtube[0]+a.kick[0])} / ${sayi(a.youtube[1]+a.kick[1])}`:'–'
+ const o=ac.length&&d.gecmis.length&&gecenDk(d.onceki,(Date.now()/1000-d.gecmis[0][0])/60),k=$('kiyas');k.textContent=o?`Geçen yayın: ${sayi(o)}`:'';k.className=o?t>=o?'iyi':'kotu':'';k.title=o?'Son yayının aynı dakikasındaki izleyen sayısı':''
  istatistik(d,a);baglanti(d)
- if(d.gecmis.length!==G.length||d.gecmis.at(-1)?.[0]!==G.at(-1)?.[0]||!$('gr').firstChild){G=d.gecmis;grafik()}}
+ const an=(d.olaylar??[]).filter(anMi).length;if(d.gecmis.length!==G.length||d.gecmis.at(-1)?.[0]!==G.at(-1)?.[0]||an!==anS||!$('gr').firstChild){G=d.gecmis;anS=an;grafik()}}
+const anMi=o=>o.tur==='an'||o.tur==='patlama',gecenDk=(o,dk)=>o?.dk.findLast(x=>x[0]<=dk&&x[0]>dk-3)?.[1]
+let anS=0
 /* giren ve çıkan: ardışık iki ölçüm arasındaki artış ve azalış. Aynı aralıkta giren ile çıkan birbirini götürür, o yüzden alt sınırdır */
 const SUT={youtube:1,kick:2}
 function akis(g){if(g.length<2)return null;const c={youtube:[0,0],kick:[0,0]};for(let i=1;i<g.length;i++)for(const p in SUT){const o=g[i-1][SUT[p]],y=g[i][SUT[p]];if(o!=null&&y!=null)c[p][y>o?0:1]+=Math.abs(y-o)}return c}
 const artan=(g,k)=>{const v=g.map(x=>x[k]).filter(x=>x!=null);return v.length>1?v.at(-1)-v[0]:null}
-function istatistik(d,a){const P=d.platform,g=d.gecmis,n=(v,e)=>E('td',{},v==null?'–':sayi(v),e!=null&&E('small',{textContent:(e<0?'':'+')+sayi(e)+' yayında'})),zir=k=>{const v=g.map(x=>x[k]).filter(x=>x!=null);return v.length?Math.max(...v):null},c=(p,i)=>E('td',{textContent:a&&g.some(x=>x[SUT[p]]!=null)?sayi(a[p][i])+'+':'–'}),y=d.sayim||{}
- const S=[['İzleyen',n(P.youtube.izleyici),n(P.kick.izleyici)],['En yüksek izlenme',n(zir(1)),n(zir(2))],['Giren',c('youtube',0),c('kick',0)],['Çıkan',c('youtube',1),c('kick',1)],['Beğeni',n(P.youtube.begeni,artan(g,4)),E('td',{textContent:'Yok'})],['Toplam görüntülenme',n(P.youtube.goruntulenme),n(null)],['Takipçi',n(null),n(P.kick.takipci,artan(g,5))],['Mesaj',n(y.youtube?.mesaj),n(y.kick?.mesaj)],['Sohbete yazan kişi',n(y.youtube?.yazan),n(y.kick?.yazan)]]
+function istatistik(d,a){const P=d.platform,g=d.gecmis,n=(v,e)=>E('td',{},v==null?'–':sayi(v),e!=null&&E('small',{textContent:(e<0?'':'+')+sayi(e),title:'Bu yayındaki değişim'})),zir=(k,su)=>{const v=[...g.map(x=>x[k]),su].filter(x=>x!=null);return v.length?Math.max(...v):null},c=(p,i)=>E('td',{textContent:a&&g.some(x=>x[SUT[p]]!=null)?sayi(a[p][i])+'+':'–'}),y=d.sayim||{}
+ const S=[['İzleyen',n(P.youtube.izleyici),n(P.kick.izleyici)],['En yüksek izlenme',n(zir(1,P.youtube.izleyici)),n(zir(2,P.kick.izleyici))],['Giren',c('youtube',0),c('kick',0)],['Çıkan',c('youtube',1),c('kick',1)],['Beğeni',n(P.youtube.begeni,artan(g,4)),E('td',{textContent:'Yok'})],['Görüntülenme',n(P.youtube.goruntulenme),n(null)],['Takipçi',n(null),n(P.kick.takipci,artan(g,5))],['Mesaj',n(y.youtube?.mesaj),n(y.kick?.mesaj)],['Sohbete yazan kişi',n(y.youtube?.yazan),n(y.kick?.yazan)]]
  $('ist').replaceChildren(E('tr',{},E('th',{scope:'col'}),...Object.keys(AD).map(p=>E('th',{scope:'col'},marka(p),' '+AD[p]))),...S.map(([b,...t])=>E('tr',{},E('th',{scope:'row',textContent:b}),...t)))}
 function baglanti(d){const once=t=>t?`, ${Math.max(0,Math.round((Date.now()-t)/1000))} sn önce`:'',l=[['Yayın sunucusu',1,'Bağlı']]
  for(const p in AD){const x=d.platform[p];l.push([AD[p]+' yayını',x.hata?-1:x.canli?1:0,x.hata?'Bağlanamadı, yeniden deniyor':(x.canli?'Canlı':'Yayın kapalı')+once(x.zaman)],[AD[p]+' sohbeti',x.sohbet==='acik'?1:x.canli&&x.sohbet==='yok'?-1:0,x.sohbet==='acik'?'Bağlı':x.sohbet==='yok'?'Sohbet kapalı':x.canli?'Bağlanıyor':'Bağlı değil'])}
  l.push(["OBS skor katmanı",d.obs?.overlay?1:0,d.obs?.overlay?'Bağlı':"OBS'te açık değil"],["OBS sohbeti",d.obs?.sohbet?1:0,d.obs?.sohbet?'Bağlı':"OBS'te açık değil"])
+ const kt=l.filter(x=>x[1]<0).length;$('bagO').textContent=kt?kt+' sorun':'Sorunsuz';$('bagO').className=kt?'kotu':''
  $('bag').replaceChildren(...l.map(([a,i,t])=>E('li',{},E('span',{className:'is '+(i>0?'iyi':i<0?'kotu':''),textContent:i>0?'✓':i<0?'!':'–',ariaHidden:'true'}),E('span',{textContent:a}),E('span',{textContent:t}))))}
 
 /* canlı önizleme: yalnız düğmeyle başlar ve sessiz açılır, yoksa ses OBS'ten yayına geri döner */
 let onP='youtube',oynuyor=false,ekHal=''
 function onizle(d){const P=d.platform,x=P[onP],v=P.youtube.video,hazir=x.canli&&(onP==='kick'||/^[\w-]{11}$/.test(v)),hal=[onP,hazir,oynuyor&&hazir,onP==='kick'?D.kanal.kick:v].join()
  if(!hazir)oynuyor=false
- document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===onP));$('dur').hidden=!oynuyor;if(hal===ekHal)return;ekHal=hal
+ document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===onP));$('dur').hidden=!oynuyor;$('yb').textContent=x.baslik||'';$('yonet').textContent=onP==='kick'?'Kick panelini aç':"Studio'yu aç";$('yonet').href=onP==='kick'?'https://dashboard.kick.com/stream':x.canli&&v?`https://studio.youtube.com/video/${v}/livestreaming`:'https://studio.youtube.com';if(hal===ekHal)return;ekHal=hal
  const k=$('ek');k.style.backgroundImage=hazir&&onP==='youtube'?`linear-gradient(#0006,#0006),url(https://i.ytimg.com/vi/${v}/hqdefault_live.jpg)`:''
  k.replaceChildren(!hazir?E('p',{textContent:AD[onP]+' yayını kapalı. Yayın başlayınca buradan izlersin.'}):oynuyor?E('iframe',{title:AD[onP]+' canlı önizleme',allow:'autoplay; fullscreen; encrypted-media; picture-in-picture',src:onP==='kick'?`https://player.kick.com/${encodeURIComponent(D.kanal.kick)}?autoplay=true&muted=true`:`https://www.youtube.com/embed/${v}?autoplay=1&mute=1&playsinline=1`}):E('button',{type:'button',id:'oyna',textContent:'▶ Oynat (sessiz)',onclick(){oynuyor=true;onizle(d)}}))}
 $('onP').append(...Object.keys(AD).map(p=>{const b=E('button',{type:'button',className:'b',textContent:AD[p],onclick(){onP=p;oynuyor=false;onizle(SD)}});b.dataset.o=p;return b}))
 $('dur').onclick=()=>{oynuyor=false;onizle(SD)}
-/* üstte yığılmış izleyen alanı, altta ayrı ölçekte mesaj çubukları */
-function grafik(){const k=$('gr');if(G.length<2){k.replaceChildren(E('p',{textContent:'İzlenme grafiği yayın başlayınca çizilir.'}));return}
- const W=k.clientWidth||600,H=k.clientHeight,A=H-22,ad=Math.max(1,Math.ceil(G.length/(W/3))),N=G.filter((_,i)=>i%ad===0||i===G.length-1),x=i=>i/(N.length-1)*W,mx=Math.max(1,...N.map(g=>g[1]+g[2]))*1.08,mm=Math.max(1,...N.map(g=>g[3])),y=v=>A-v/mx*A
- const alan=(u,l)=>'M'+N.map((g,i)=>`${x(i).toFixed(1)},${u(g).toFixed(1)}`).join('L')+'L'+N.map((g,i)=>`${x(i).toFixed(1)},${l(g).toFixed(1)}`).reverse().join('L')+'Z',bw=Math.max(1,Math.min(6,W/N.length-1))
- k.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="İzlenme grafiği. En çok ${sayi(Math.max(...G.map(g=>g[1]+g[2])))} kişi."><path d="${alan(g=>y(g[1]),()=>A)}" fill="var(--yt)"/><path d="${alan(g=>y(g[1]+g[2]),g=>y(g[1]))}" fill="var(--kick)" stroke="var(--panel)" stroke-width="2"/><path d="${N.map((g,i)=>`M${Math.min(W-bw,Math.max(0,x(i)-bw/2)).toFixed(1)},${H}v${(-Math.max(g[3]?1:0,g[3]/mm*16)).toFixed(1)}h${bw}V${H}z`).join('')}" fill="var(--soft)"/><line y2="${H}" stroke="var(--ink)" visibility="hidden"/></svg>`
+/* üstte yığılmış izleyen alanı ve geçen yayının çizgisi (aynı ölçek), altta ayrı ölçekte mesaj çubukları */
+function grafik(){const k=$('gr'),on=SD?.onceki,L=(r,y,c)=>E('span',{textContent:y,className:c||'',style:'--r:'+r});$('lej').replaceChildren(...G.length>1?[L('var(--yt)','YouTube'),L('var(--kick)','Kick'),on&&L('','Geçen yayın','ce'),L('var(--soft)','Mesaj')].filter(Boolean):[])
+ if(G.length<2){k.replaceChildren(E('p',{textContent:'İzlenme grafiği yayın başlayınca çizilir.'}));return}
+ const W=k.clientWidth||600,H=k.clientHeight||120,A=H-38,t0=G[0][0],ta=Math.max(1,G.at(-1)[0]-t0),ad=Math.max(1,Math.ceil(G.length/(W/3))),N=G.filter((_,i)=>i%ad===0||i===G.length-1),X=t=>(t-t0)/ta*W,x=i=>X(N[i][0]),E0=(on?.dk??[]).filter(p=>p[0]*60<=ta),mx=Math.max(1,...N.map(tplm),...E0.map(p=>p[1]))*1.12,mm=Math.max(1,...N.map(g=>g[3])),y=v=>A-v/mx*A
+ const alan=(u,l)=>'M'+N.map((g,i)=>`${x(i).toFixed(1)},${u(g).toFixed(1)}`).join('L')+'L'+N.map((g,i)=>`${x(i).toFixed(1)},${l(g).toFixed(1)}`).reverse().join('L')+'Z',bw=Math.max(1,Math.min(6,W/N.length-1)),us=10**Math.floor(Math.log10(mx/2)),ad2=Math.max(1,[1,2,5,10].map(c=>c*us).find(c=>mx/c<=3.5)),IZ=[];for(let v=ad2;v<mx;v+=ad2)IZ.push(v)
+ k.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="İzlenme grafiği. En çok ${sayi(Math.max(...G.map(tplm)))} kişi."><path d="${alan(g=>y(g[1]||0),()=>A)}" fill="var(--yt)"/><path d="${alan(g=>y(tplm(g)),g=>y(g[1]||0))}" fill="var(--kick)" stroke="var(--panel)" stroke-width="2"/>${IZ.map(v=>`<path d="M0,${y(v).toFixed(1)}H${W}" stroke="var(--ink)" stroke-opacity=".18"/>${y(v)<16?'':`<text x="3" y="${(y(v)-4).toFixed(1)}" style="fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">${sayi(v)}</text>`}`).join('')}${E0.length>1?`<path d="M${E0.map(p=>`${X(t0+p[0]*60).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')}" fill="none" stroke="var(--panel)" stroke-width="5"/><path d="M${E0.map(p=>`${X(t0+p[0]*60).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 5"/>`:''}${(SD?.olaylar??[]).filter(anMi).map(o=>o.t/1000).filter(t=>t>=t0&&t<=t0+ta).map(t=>`<path d="M${X(t).toFixed(1)},0V${A}" stroke="var(--act)" stroke-width="2"/><path d="M${X(t).toFixed(1)},0h9l-3,4 3,4h-9z" fill="var(--act)"/>`).join('')}<path d="${N.map((g,i)=>`M${Math.min(W-bw,Math.max(0,x(i)-bw/2)).toFixed(1)},${H-16}v${(-Math.max(g[3]?1:0,g[3]/mm*18)).toFixed(1)}h${bw}V${H-16}z`).join('')}" fill="var(--soft)"/><text x="0" y="${H-2}">${saat(t0*1000)}</text><text x="${W}" y="${H-2}" text-anchor="end">${saat((t0+ta)*1000)}</text><line y2="${H-16}" stroke="var(--ink)" visibility="hidden"/></svg>`
  const ip=E('div',{id:'ip',hidden:true}),ln=k.querySelector('line');k.append(ip)
- k.onpointermove=e=>{const r=k.getBoundingClientRect(),i=Math.max(0,Math.min(N.length-1,Math.round((e.clientX-r.left)/r.width*(N.length-1)))),g=N[i];ln.setAttribute('x1',x(i));ln.setAttribute('x2',x(i));ln.setAttribute('visibility','visible');ip.hidden=false;ip.replaceChildren(E('b',{textContent:`${saat(g[0]*1000)}  ${sayi(g[1]+g[2])} izleyen`}),E('br'),`YouTube ${sayi(g[1])}, Kick ${sayi(g[2])}, ${sayi(g[3])} mesaj`);ip.style.left=Math.max(0,Math.min(W-ip.offsetWidth,x(i)+10))+'px'}
+ k.onpointermove=e=>{const r=k.getBoundingClientRect(),t=t0+(e.clientX-r.left)/r.width*ta;let i=0;N.forEach((g,j)=>{if(Math.abs(g[0]-t)<Math.abs(N[i][0]-t))i=j});const g=N[i],o=gecenDk(on,(g[0]-t0)/60);ln.setAttribute('x1',x(i));ln.setAttribute('x2',x(i));ln.setAttribute('visibility','visible');ip.hidden=false;ip.replaceChildren(E('b',{textContent:`${saat(g[0]*1000)}  ${sayi(tplm(g))} izleyen`}),E('br'),`YouTube ${sayi(g[1])}, Kick ${sayi(g[2])}, ${sayi(g[3])} mesaj`,...o!=null?[E('br'),`Geçen yayın ${sayi(o)}`]:[]);ip.style.left=Math.max(0,Math.min(W-ip.offsetWidth,x(i)+10))+'px'}
  k.onpointerleave=()=>{ip.hidden=true;ln.setAttribute('visibility','hidden')}}
-addEventListener('resize',()=>G.length&&grafik())
+new ResizeObserver(()=>SD&&grafik()).observe($('gr'))
+
+/* ---- sağ alt kutu: akış, anlar, sıra, etkileşim, kişiler ---- */
+let SIRA=oku('yayinSira',[]),yan='akis',yanSon=''
+const etki=async g=>{const r=await json('/etkilesim',g);Object.assign(SD,r);yanCiz();return r},dugme=(y,f,a={})=>E('button',{type:'button',className:'b',textContent:y,onclick:f,...a})
+const dene=async g=>{try{await etki(g)}catch{$('kop').hidden=false}}
+const siraSakla=()=>{sakla('yayinSira',SIRA);yanCiz()}
+const IM={destek:'★',takip:'+',esik:'↑',patlama:'≈',an:'⚑'},bosYazi=t=>E('p',{className:'bosl',textContent:t})
+const anSaat=o=>{const v=SD.platform.youtube.video,y=o.sn==null?saat(o.t):sureYaz(o.sn);return o.sn!=null&&v?E('a',{className:'z',target:'_blank',rel:'noopener',title:"Yayının bu anını YouTube'da aç",href:`https://youtu.be/${v}?t=${o.sn}`,textContent:y}):E('time',{textContent:y})}
+const YAN={
+ akis:['Akış',()=>[SD.olaylar],()=>SD.olaylar.length?[E('ul',{},...SD.olaylar.toReversed().map(o=>E('li',{},E('span',{className:'im '+o.tur,textContent:IM[o.tur],ariaHidden:'true'}),E('span',{className:'g1',textContent:o.metin}),o.p&&marka(o.p),E('time',{textContent:saat(o.t)}))))]:[bosYazi('Destekler, yeni takipçiler, izlenme eşikleri ve sohbetin hareketlendiği anlar buraya düşer.')]],
+ anlar:['Anlar',()=>[SD.olaylar,SD.platform.youtube.video],()=>{const l=SD.olaylar.filter(anMi);return l.length?[E('div',{className:'ust2'},dugme('Listeyi kopyala',function(){sonuc(this,()=>navigator.clipboard.writeText(['0:00:00 Yayın başlangıcı',...l.filter(o=>o.sn!=null).sort((a,b)=>a.sn-b.sn).map(o=>sureYaz(o.sn)+' '+o.metin)].join('\n')),'Kopyalandı')})),E('ul',{},...l.toReversed().map(o=>E('li',{},anSaat(o),E('input',{value:o.metin,maxLength:80,ariaLabel:'Anın adı',onchange(){dene({anNo:o.no,anAd:this.value})}}),dugme('Sil',()=>dene({anSil:o.no}),{ariaLabel:o.metin+' anını sil'}))))]:[bosYazi('Shorts yapacağın anda "Anı işaretle"ye ya da M tuşuna bas. Goller ve sohbetin hareketlendiği anlar kendiliğinden eklenir. Yayından sonra listeyi kopyalarsın.')]}],
+ sira:['Sıra',()=>[SIRA],()=>[E('div',{className:'ust2'},dugme('Sıradakini göster',async function(){const x=SIRA[0];try{await goster(x);SIRA.shift();siraSakla()}catch{this.textContent='Olmadı'}},{disabled:!SIRA.length,ariaPressed:'true'}),dugme('Ekrandan kaldır',function(){sonuc(this,()=>json('/durum',{popup:{tip:'TEMIZLE'}}),'Kaldırıldı')})),SIRA.length?E('ul',{},...SIRA.map(x=>E('li',{},marka(x.p),E('span',{className:'g1'},E('b',{textContent:x.ad+' '}),x.metin),dugme('Sil',()=>{SIRA=SIRA.filter(s=>s!==x);siraSakla()},{ariaLabel:x.ad+' mesajını sıradan sil'})))):bosYazi('Sohbette bir mesajın üstüne gelip "Sıraya al"a bas. Uygun anda buradan tek tek yayına verirsin.')],()=>SIRA.length],
+ oyun:['Etkileşim',()=>{const o=SD.etkilesim;return o?[o.tur,o.soru,o.kelime,o.tur==='anket'&&o.secenek.map(x=>x.ad)]:[oyT]},()=>SD.etkilesim?oyunVar(SD.etkilesim):oyunYeni(),()=>SD.etkilesim&&SD.etkilesim.toplam],
+ kisi:['Kişiler',()=>[SD.enler],()=>SD.enler.length?[E('ul',{},...SD.enler.map(([p,uid,ad,n],i)=>E('li',{},E('span',{className:'z',textContent:i+1+'.'}),marka(p),E('span',{className:'g1',textContent:ad}),E('span',{className:'z',textContent:sayi(n)+' mesaj'}),dugme('Bak',()=>kartAc({p,uid,ad}),{ariaLabel:ad+' kişisinin mesajlarına bak'}))))]:[bosYazi('Bu yayında en çok yazanlar burada sıralanır.')]]}
+$('yanS').append(...Object.entries(YAN).map(([k,[a]])=>{const b=dugme(a,()=>{yan=k;yanSon='';yanCiz()});b.setAttribute('role','tab');b.dataset.y=k;return b}))
+function yanCiz(){if(!SD)return
+ if(!SD.olaylar){if(!$('yer').firstChild)$('yer').append(bosYazi('Bu bölüm sunucunun yeni sürümüyle çalışır. Masaüstündeki "Serotto Yayin Paneli" kısayolunu bir kez aç.'));return}
+ document.querySelectorAll('#yanS [data-y]').forEach(b=>{const n=YAN[b.dataset.y][3]?.();b.setAttribute('aria-selected',b.dataset.y===yan);if((b.children[0]?.textContent??'')!==String(n||''))b.replaceChildren(YAN[b.dataset.y][0],...n?[E('span',{className:'sy',textContent:n})]:[])})
+ const y=yan+JSON.stringify(YAN[yan][1]());if(y!==yanSon&&!(yanSon.startsWith(yan)&&$('yer').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){yanSon=y;$('yer').replaceChildren(...YAN[yan][2]())}
+ if(yan==='oyun'&&SD.etkilesim)oyunSay(SD.etkilesim)}
+
+/* etkileşim: oyları sunucu iki sohbetten birlikte sayar, OBS'teki kartı overlay.html çizer */
+const OY={anket:'Anket',tahmin:'Skor tahmini',cekilis:'Çekiliş'};let oyT='anket'
+function oyunYeni(){const al=(n,y,p,g)=>E('label',{},y,E('input',{name:n,placeholder:p,maxLength:80,required:!!g,autocomplete:'off'})),A={anket:()=>[al('soru','Soru','Bugün maçı kim alır?',1),al('s','1. seçenek','Galatasaray',1),al('s','2. seçenek','Fenerbahçe',1),al('s','3. seçenek','Boş bırakabilirsin'),al('s','4. seçenek','Boş bırakabilirsin')],tahmin:()=>[al('soru','Başlık','Maç kaç kaç biter?'),E('p',{className:'soft',textContent:'İzleyici sohbete 2-1 gibi yazar. Kişinin son tahmini geçerlidir.'})],cekilis:()=>[al('soru','Başlık','Forma çekilişi'),al('kelime','Katılma kelimesi','!katıl',1)]}
+ const f=E('form',{className:'fr',onsubmit(e){e.preventDefault();const v=new FormData(f);dene({baslat:{tur:oyT,soru:v.get('soru'),kelime:v.get('kelime'),secenek:v.getAll('s')}})}},...A[oyT](),E('button',{className:'b',ariaPressed:'true',textContent:'Başlat ve yayında göster'}))
+ return [E('div',{className:'ust2'},...Object.entries(OY).map(([k,a])=>dugme(a,()=>{oyT=k;yanCiz()},{ariaPressed:String(k===oyT)}))),f]}
+function oyunVar(o){return [E('h2',{style:'font-size:20px',textContent:o.soru||OY[o.tur]}),E('p',{className:'soft',id:'oyA'}),E('div',{id:'oyL'}),E('div',{className:'ust2',style:'margin-top:10px'},dugme('',()=>dene({acik:!SD.etkilesim.acik}),{id:'oyB'}),dugme('',()=>dene({goster:!SD.etkilesim.goster}),{id:'oyG'}),dugme('Sil',()=>dene({sil:1}))),
+ o.tur!=='anket'&&E('form',{className:'ust2',onsubmit(e){e.preventDefault();dene({kazanan:o.tur==='cekilis'||$('oyS').value.replace(/\s/g,'').replace(':','-')})}},o.tur==='tahmin'&&E('input',{id:'oyS',required:true,pattern:'\\s*\\d{1,2}\\s*[\\-:]\\s*\\d{1,2}\\s*',placeholder:'Maç sonucu: 2-1',ariaLabel:'Maç sonucu',style:'width:150px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px'}),E('button',{className:'b',ariaPressed:'true',textContent:'Kazananı çek'}))].filter(Boolean)}
+function oyunSay(o){if(!$('oyA'))return;$('oyA').textContent=`${sayi(o.toplam)} kişi katıldı. ${o.acik?{anket:'Sohbete numara yazan oy verir.',tahmin:'Skor yazan katılır.',cekilis:`"${o.kelime}" yazan katılır.`}[o.tur]:'Katılım kapandı.'}`;$('oyB').textContent=o.acik?'Katılımı bitir':'Yeniden aç';$('oyG').textContent=o.goster?'Yayından gizle':'Yayında göster'
+ $('oyL').replaceChildren(...o.secenek.map((x,i)=>{const y=o.toplam?x.n/o.toplam:0;return E('div',{className:'oy'},E('i',{style:`transform:scaleX(${y})`}),E('span',{textContent:(o.tur==='anket'?i+1+'. ':'')+x.ad}),E('b',{textContent:`${sayi(x.n)}  %${Math.round(y*100)}`}))}),...o.kazanan?[E('p',{className:'kaz',textContent:`Kazanan: ${o.kazanan.ad} (${o.kazanan.aday} aday arasından)`})]:[])}
+
+/* ---- anı işaretle, kutular, önceki yayınlar ---- */
+const isaretle=()=>{if(!$('anB').disabled)sonuc($('anB'),()=>etki({an:''}),'⚑ İşaretlendi')};$('anB').onclick=isaretle
+const KUTU={sag:'Yayın önizlemesi, maç, OBS kumandası',gra:'İzlenme grafiği',soh:'Sohbet',ista:'İstatistikler',yan:'Akış, anlar, sıra, etkileşim, kişiler'};let KAPALI=oku('yayinKapali',[])
+const kutuCiz=()=>{for(const k in KUTU)$(k).hidden=KAPALI.includes(k)};kutuCiz()
+$('duzL').append(...Object.entries(KUTU).map(([k,a])=>E('label',{className:'tik'},E('input',{type:'checkbox',checked:!KAPALI.includes(k),onchange(){KAPALI=KAPALI.filter(x=>x!==k);if(!this.checked)KAPALI.push(k);sakla('yayinKapali',KAPALI);kutuCiz()}}),a)))
+$('duzAc').onclick=()=>$('duz').showModal();$('bagAc').onclick=()=>$('bagD').showModal()
+const buyut=k=>document.querySelectorAll('.sut>.k').forEach(x=>{const b=x===k&&!x.classList.contains('buyuk');x.classList.toggle('buyuk',b);const d=x.querySelector('.byt');d.setAttribute('aria-pressed',b);d.ariaLabel=d.title=b?'Küçült (Esc)':'Büyüt'})
+document.querySelectorAll('.byt').forEach(b=>b.onclick=()=>buyut(b.closest('.k')));buyut()
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape')buyut();else if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!e.target.closest('input,textarea,select'))isaretle()})
+$('gecAc').onclick=()=>{const s=E('tr',{},...['Yayın','Süre','Zirve','Ortalama','Mesaj','Yazan kişi'].map(t=>E('th',{scope:'col',textContent:t}))),l=SD?.yayinlar??[];$('gecT').replaceChildren(...l.length?[s,...l.map(y=>E('tr',{},E('th',{scope:'row',textContent:new Date(y.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})}),...[`${Math.floor(y.dk/60)} sa ${y.dk%60} dk`,sayi(y.zirve),sayi(y.ort),sayi(y.mesaj),sayi(y.yazan)].map(t=>E('td',{textContent:t}))))]:[E('tr',{},E('td',{style:'text-align:left;font-weight:400;white-space:normal',textContent:'Henüz kayıt yok. Bundan sonraki her yayın kendiliğinden kaydedilir.'}))]);$('gec').showModal()}
 
 /* ---- ekrandaki maç ve OBS ---- */
 let D=null,SD=null,sek='on',macId=null
@@ -180,8 +294,9 @@ const F=$('kan').querySelector('form');$('kanAc').onclick=()=>{if(!D)return;for(
 $('kan').onclose=async()=>{if($('kan').returnValue==='kaydet')try{D=await json('/durum',{kanal:Object.fromEntries(new FormData(F))})}catch{$('kop').hidden=false}}
 
 /* ---- OBS sohbet linki ---- */
-const O=$('obs').querySelector('form');$('obsAc').onclick=()=>{if(!D)return;O.boy.value=D.sohbet?.boy??26;O.zemin.checked=D.sohbet?.zemin!==false;if(SD?.obs?.dosya)$('obsI').value=SD.obs.dosya+'#panel';document.querySelectorAll('[data-kop]').forEach(b=>b.textContent='Kopyala');$('obs').showModal()}
-O.onchange=async()=>{try{D=await json('/durum',{sohbet:{boy:+O.boy.value,zemin:O.zemin.checked}})}catch{$('kop').hidden=false}}
+const O=$('obs').querySelector('form');$('obsAc').onclick=()=>{if(!D)return;O.boy.value=D.sohbet?.boy??26;O.zemin.checked=D.sohbet?.zemin!==false;O.yasak.value=D.sohbet?.yasak??'';O.komut.checked=!!D.sohbet?.komut;O.zil.checked=!!SES.zil;O.oku.checked=!!SES.oku;gizCiz();if(SD?.obs?.dosya)$('obsI').value=SD.obs.dosya+'#panel';document.querySelectorAll('[data-kop]').forEach(b=>b.textContent='Kopyala');$('obs').showModal()}
+O.onchange=e=>{const n=e.target.name;if(n==='zil'||n==='oku'){SES={zil:O.zil.checked,oku:O.oku.checked};sakla('yayinSes',SES);if(SES.zil&&n==='zil')zil()}else ayarla({sohbet:{boy:+O.boy.value,zemin:O.zemin.checked,yasak:O.yasak.value,komut:O.komut.checked}})}
+function gizCiz(){const g=D.sohbet?.gizli??[];$('gizL').replaceChildren(...g.length?[E('b',{textContent:'Gizlenen kişiler'}),...g.map(x=>E('div',{className:'row'},marka(x.p),E('span',{textContent:x.ad,style:'flex:1'}),dugme('Yeniden göster',()=>gizle(x,false))))]:[])}
 document.querySelectorAll('[data-kop]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.kop);i.select();try{await navigator.clipboard.writeText(i.value);b.textContent='Kopyalandı'}catch{b.textContent='Ctrl+C bas'}})
 
 /* ---- sunucuyu aç: bağlantıyı sunucu.py ilk açılışta Windows'a kaydeder ---- */
@@ -195,11 +310,11 @@ document.querySelectorAll('.ac').forEach(b=>b.onclick=()=>{YAYINCI.v=1;sunucuAc(
 if(YAYINCI.v)izinYok().then(y=>y&&sunucuAc()) // düğmeye bir kez basan yayıncıdır: sonraki açılışlarda kendiliğinden geçer
 
 /* ---- akış: saniyede bir ---- */
-let son=0,oturum=null,hata=0
+let son=0,oturum=null,hata=0,suzSon=''
 async function tik(){try{let d;[d,D]=await Promise.all([json('/yayin?son='+son),json('/durum')])
   if(!D.kanal)throw Error('eski sunucu')
   if(d.oturum!==oturum){const ilk=oturum===null;oturum=d.oturum;M=[];hepsiniCiz();if(!ilk&&son){son=0;d=await json('/yayin?son=0')}}
-  son=d.son;SD=d;acildi=false;$('ana').hidden=false;$('yok').hidden=$('kop').hidden=true;hata=0;mesajAl(d.mesajlar);izlenme(d);sagCiz();onizle(d)
+  son=d.son;SD=d;acildi=false;$('ana').hidden=false;$('yok').hidden=$('kop').hidden=true;hata=0;const sz=JSON.stringify([D.sohbet?.gizli,D.sohbet?.yasak,D.sohbet?.komut]);mesajAl(d.mesajlar);if(sz!==suzSon){suzSon=sz;hepsiniCiz()}izlenme(d);sagCiz();onizle(d);yanCiz()
  }catch(e){console.warn(e);if(++hata>2||!oturum){(oturum?$('kop'):$('yok')).hidden=false
   if(!acildi&&e.name==='TypeError'&&navigator.userAgentData?.platform==='Windows')sunucuAc()}} // zaman aşımı izin sorusu demektir, o sırada açma; Firefox tanımadığı bağlantıda hata sayfasına gider
  setTimeout(tik,oturum?1000:3000)}
