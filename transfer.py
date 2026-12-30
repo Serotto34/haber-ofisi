@@ -19,7 +19,7 @@ TAKMA = {"PSG": "Paris Saint-Germain", "Bayern Munih": "Bayern München", "Bayer
          "Brighton": "Brighton & Hove Albion", "Wolves": "Wolverhampton Wanderers", "Wolverhampton": "Wolverhampton Wanderers", "Marsilya": "Marseille", "Olympiakos": "Olympiacos", "Stuttgart": "VfB Stuttgart", "Wolfsburg": "VfL Wolfsburg", "Frankfurt": "Eintracht Frankfurt",
          "Atletico": "Atletico Madrid", "Al Ahli": "Al Ahli", "Zenit": "Zenit St. Petersburg", "Spartak Moskova": "Spartak Moscow", "Karagumruk": "Fatih Karagümrük", "Erzurumspor": "Erzurumspor FK", "Amedspor": "Amed Sportif", "Gaziantep": "Gaziantep FK", "Corum": "Çorum FK"}
 FIIL = re.compile(r"transfer|imza|bonservis|teklif|anlaş|kirala|görüşme|girişim|istiyor|istedi|talip|gündem|liste|radar|harekete geç|kadrosuna kat|peşin|ilgilen|takip|hamle|bomba|harekat|temas|servet|gözden çıkar", re.I)
-YOK = re.compile(r"öneri|yorum|canlı|maç özeti|ilk 11|muhtemel 11|sakatlığı hakk|sponsor|övgü|süper kupa|göze gir|en yakını|takım arkadaşı|feshet|yalanla", re.I)
+YOK = re.compile(r"öneri|yorum|canlı|maç özeti|ilk 11|muhtemel 11|sakatlığı hakk|sponsor|övgü|süper kupa|göze gir|en yakını|takım arkadaşı|feshet|yalanla|formalı|benzet", re.I)
 # soyadı olarak tek başına geçince oyuncu sanılmasın
 SOZCUK = {"Yildiz", "Demir", "Aslan", "Kartal", "Altin", "Guler", "Genc", "Kaya", "Sahin", "Celik", "Kaplan", "Deniz", "Bulut", "Gunes", "Yavuz", "Yilmaz", "Kara", "Ozturk", "Kilic", "Tekin", "Baris"}
 HAREKET = re.compile(r"transfer|teklif|anlaş|kirala|görüşme|girişim|istiyor(?!u[zm])|istedi(?!kleri)|talip|gündem|liste|radar|harekete geç|kadrosuna kat|ilgilen|hamle|temas|anıl|devreye gir|talib|peşin|bonservis|yolcu", re.I)
@@ -205,6 +205,7 @@ def soylenti(S, haberler):
             return z
         ret, anl = var(RET, lambda h: [h["b"]]), var(ANLASMA) if not var(OLMADI) else 0
         asama = "ret" if ret and ret >= anl else "anlasma" if anl else "teklif" if var(TEKLIF) or para.get("teklif") else "gorusme" if var(GORUSME) else "ilgi"
+        if len(siteler) < 2 and asama != "ret": asama = "ilgi"      # tek site yazdıysa kartta "anlaşma" ya da "teklif" denmez
         bas = next((h for h, b in l if b), l[0][0])
         out.append({"i": i, "ad": x["ad"], "yas": x["y"], "a": x["k"], "b": k, "d": x["d"], "as": asama, "n": len(siteler), "t": l[0][0]["t"], "teklif": sec("teklif"), "istenen": sec("istenen") or sec("serbest"), "serbest": not para.get("istenen") and bool(para.get("serbest")), "maas": sec("maas"),
                     "k": [[h["s"][0], h["u"], h["b"]] for h, _ in [(bas, 0)] + [z for z in l if z[0] is not bas]][:6]})
@@ -264,6 +265,7 @@ def test():
     assert not c[3], c[3]
     assert not any("Agbadou" in a for a, _ in c[2]) and not any(k == "Lille" for _, k in c[2]), c[2]
     g = next(x for x in soylenti(S, hs) if x["i"] == 6); assert g["istenen"][:3] == [18, None, "€"] and g["maas"][0] == 4.5 and not g["teklif"], g
+    assert not cift(S, "Romelu Lukaku'ya büyük ilgi! Beşiktaş formalı kişiyle görüntüsü gündem oldu", "") and all(x["as"] in ("ilgi", "ret") for x in soylenti(S, hs))      # tek site
     assert tutar("8 buçuk milyon euro teklif")[0][:2] == ("teklif", 8.5) and tutar("20-25 milyon sterlin talep")[0] == ("istenen", 20, 25, "£") and tutar("3 milyon taraftar") == []
     print("transfer testi tamam")
 
