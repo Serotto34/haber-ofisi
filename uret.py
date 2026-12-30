@@ -2,7 +2,7 @@
 import base64, io, json, shutil, sys
 from pathlib import Path
 from PIL import Image
-import fotmob, gorsel, kariyer, kupa, mac, oyuncular, tara, tm, yatay
+import fotmob, gorsel, kariyer, kupa, mac, oyuncular, tara, tm, transfer, yatay
 import x as xm
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -12,6 +12,8 @@ for m in (mac, yatay, tm, oyuncular, kupa, fotmob, kariyer):    # yan bölümler
     try: m.main()
     except Exception as x: print(m.__name__, "hata:", repr(x)[:200])
 tara.main()
+try: transfer.main()                            # söylentiler az önce taranan haberlerden çıkar
+except Exception as x: print("transfer hata:", repr(x)[:200])
 p = json.loads((tara.VERI / "pano.json").read_text("utf-8"))
 if p["taranan"] < 100: sys.exit("az haber geldi, eski sayfa kalsın")
 shutil.rmtree(P, ignore_errors=True); shutil.copytree(K / "site", P)
@@ -39,6 +41,7 @@ if (tara.VERI / "foto.json").exists(): shutil.copy(tara.VERI / "foto.json", P / 
 if (tara.VERI / "ad.json").exists(): shutil.copy(tara.VERI / "ad.json", P / "ad.json")
 if (fotmob.D / "dizin.json").exists(): shutil.copytree(fotmob.D, P / "fotmob", ignore=shutil.ignore_patterns("durum.json"))
 if (kariyer.D / "durum.json").exists(): shutil.copytree(kariyer.D, P / "kariyer", ignore=shutil.ignore_patterns("durum.json"))
+if (transfer.D / "transfer.json").exists(): shutil.copy(transfer.D / "transfer.json", P / "transfer.json")
 if (kupa.D / "liste.json").exists(): shutil.copytree(kupa.D, P / "kupa")
 for i, h in enumerate(p["haberler"]):
     h["pk"] = f"h{i // 10}" if h.pop("gor") else ""

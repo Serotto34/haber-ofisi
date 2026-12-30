@@ -99,6 +99,12 @@ def tweetler(t):
     return list(dict.fromkeys(re.findall(r"(?:twitter|x)\.com\\?/\w+\\?/status(?:es)?\\?/(\d{15,20})", t)))[:6]
 
 
+def rakamlar(s):
+    """Gövdede para geçen cümleler: transfer kartlarının bonservis ve maaş satırı için."""
+    c = [x for p in s.find_all("p") for x in re.split(r"(?<=[.!?…])\s+", " ".join(p.get_text(" ").split()))]
+    return list(dict.fromkeys(x for x in c if len(x) < 260 and re.search(r"\d.{0,30}milyon", x)))[:8]
+
+
 def makale(u):
     t = getir(u)
     s = BeautifulSoup(t, "html.parser")
@@ -114,7 +120,7 @@ def makale(u):
     baslik = " ".join(html.unescape(baslik).split())
     z = re.search(r'"datePublished"\s*:\s*"([^"]+)"', t) or re.search(r'itemprop="datePublished" datetime="([^"]+)"', t)
     gr = urljoin(u, m("og:image", "twitter:image")) if m("og:image", "twitter:image") else ""
-    return {"b": baslik[:220], "gr": gr if gr.startswith("http") else "", "tw": tweetler(t), "o": m("og:description", "description")[:500],
+    return {"b": baslik[:220], "gr": gr if gr.startswith("http") else "", "tw": tweetler(t), "o": m("og:description", "description")[:500], "mil": rakamlar(s),
             "t": zaman(z.group(1) if z else "") or zaman(m("article:published_time", "datePublished"))}
 
 
@@ -205,7 +211,7 @@ def main():
                 for u in ls: sahip[u].add(s)
             except Exception as e:
                 durum[s] = {"hata": type(e).__name__}
-    yeni = [u for u in sahip if u not in onb or (not {"gr", "tw"} <= onb[u].keys() and simdi - onb[u]["t"] < PENCERE)]
+    yeni = [u for u in sahip if u not in onb or (not {"gr", "tw", "mil"} <= onb[u].keys() and simdi - onb[u]["t"] < PENCERE)]
     # aynı siteye yüklenmemek için linkler siteler arasında sırayla dağıtılır
     yeni.sort(key=lambda u: hashlib.md5(u.encode()).digest())
 
