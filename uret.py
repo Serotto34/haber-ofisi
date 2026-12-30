@@ -11,7 +11,7 @@ P = K / "public"
 for m in (mac, yatay, tm, oyuncular, kupa, fotmob, kariyer):    # yan bölümler bozulursa haberler yine çıksın
     try: m.main()
     except Exception as x: print(m.__name__, "hata:", repr(x)[:200])
-tara.main(); gorsel.temizle()
+tara.main()
 p = json.loads((tara.VERI / "pano.json").read_text("utf-8"))
 if p["taranan"] < 100: sys.exit("az haber geldi, eski sayfa kalsın")
 shutil.rmtree(P, ignore_errors=True); shutil.copytree(K / "site", P)

@@ -188,7 +188,7 @@ def shorts(k, n, e, simdi):
 
 
 def main():
-    VERI.mkdir(exist_ok=True)
+    VERI.mkdir(exist_ok=True); gorsel.temizle()      # görseller seçilmeden önce: sonra silinirse seçilen dosya kaybolur, yayın çöker
     simdi = int(time.time())
     onb_yol, pano_yol = VERI / "makaleler.json", VERI / "pano.json"
     onb = json.loads(onb_yol.read_text("utf-8")) if onb_yol.exists() else {}
