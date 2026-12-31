@@ -99,10 +99,14 @@ def tweetler(t):
     return list(dict.fromkeys(re.findall(r"(?:twitter|x)\.com\\?/\w+\\?/status(?:es)?\\?/(\d{15,20})", t)))[:6]
 
 
-def rakamlar(s):
-    """Gövdede para geçen cümleler: transfer kartlarının bonservis ve maaş satırı için."""
+MILYON = re.compile(r"\d.{0,30}milyon")        # transfer kartlarının bonservis ve maaş satırı
+UCUS = re.compile(r"\b[uU]ça[kğ]|[öÖ]zel jet|[hH]ava ?(?:liman|alan)|[tT]arifeli|\b[uU]çuş|\bTC-[A-Z]{3}\b|İstanbul'a (?:gel|in|ayak|var)")        # Uçak Takip ipuçları
+
+
+def cumleler(s, desen):
+    """Gövdede desene uyan cümleler."""
     c = [x for p in s.find_all("p") for x in re.split(r"(?<=[.!?…])\s+", " ".join(p.get_text(" ").split()))]
-    return list(dict.fromkeys(x for x in c if len(x) < 260 and re.search(r"\d.{0,30}milyon", x)))[:8]
+    return list(dict.fromkeys(x for x in c if len(x) < 260 and desen.search(x)))[:8]
 
 
 def makale(u):
@@ -120,7 +124,7 @@ def makale(u):
     baslik = " ".join(html.unescape(baslik).split())
     z = re.search(r'"datePublished"\s*:\s*"([^"]+)"', t) or re.search(r'itemprop="datePublished" datetime="([^"]+)"', t)
     gr = urljoin(u, m("og:image", "twitter:image")) if m("og:image", "twitter:image") else ""
-    return {"b": baslik[:220], "gr": gr if gr.startswith("http") else "", "tw": tweetler(t), "o": m("og:description", "description")[:500], "mil": rakamlar(s),
+    return {"b": baslik[:220], "gr": gr if gr.startswith("http") else "", "tw": tweetler(t), "o": m("og:description", "description")[:500], "mil": cumleler(s, MILYON), "uc": cumleler(s, UCUS),
             "t": zaman(z.group(1) if z else "") or zaman(m("article:published_time", "datePublished"))}
 
 

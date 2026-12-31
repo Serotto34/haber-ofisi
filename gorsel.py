@@ -256,7 +256,7 @@ def paketle(kayitlar, onek, adet, boy=10):
     Y = VERI / "yayin"; Y.mkdir(exist_ok=True)
     for p in range(adet):
         d = {k["id"]: "data:image/webp;base64," + base64.b64encode((DEPO / k["g"]).read_bytes()).decode()
-             for k in kayitlar[p * boy:(p + 1) * boy] if k["g"]}
+             for k in kayitlar[p * boy:(p + 1) * boy] if k["g"] and (DEPO / k["g"]).exists()}
         (Y / f"{onek}{p}.json").write_text(json.dumps(d), "utf-8")
 
 

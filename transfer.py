@@ -31,6 +31,13 @@ GORUSME = re.compile(r"görüşme|temas|masaya otur|pazarlı", re.I)
 PARA = re.compile(r"(\d{1,3}(?:[.,]\d{1,2})?)(?:\s*(?:-|–|ile|ila|ilâ)\s*(\d{1,3}(?:[.,]\d{1,2})?))?\s*(buçuk\s+)?milyon\s*(euro|avro|€|sterlin|£|dolar|\$)", re.I)
 TUR = [("maas", r"maaş|yıllık(?! (?:sözleşme|anlaşma|mukavele|imza))|senelik|sezonluk|yılda|net ücret|kazan"), ("serbest", r"serbest kal"), ("istenen", r"iste(?:di|n|r|yor|yen)|talep|beklenti|bekliyor|kapı|değer biç|fiyat etiket|altında|aşağı"), ("teklif", r"teklif|öner|gözden çıkar|el sıkış|öde|bütçe|talip")]
 CUMLE = re.compile(r"(?<=[.!?…])\s+")
+MEVKI = {"GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LM", "RM", "LW", "RW", "ST"}
+MEVKI_ES = {"LWB": "LB", "RWB": "RB", "DM": "CDM", "AM": "CAM", "CF": "ST", "SS": "ST", "FW": "ST"}
+
+
+def mevki(s):
+    """'LB,LWB,CB' -> 'LB,CB': ilk mevki asıl mevkidir."""
+    return ",".join(dict.fromkeys(m for a in (s or "").replace(" ", "").split(",") if (m := MEVKI_ES.get(a, a)) in MEVKI))
 
 
 def duz(s):
@@ -47,13 +54,28 @@ def lig_oku(i):
     p = sayfa(f"/leagues/{i}/transfers"); t = p["table"][0]["data"]
     grup = [t["table"]] if t.get("table") else [x["table"] for x in t["tables"]]
     return {"t": int(time.time()), "takim": {str(x["id"]): x["name"] for g in grup for x in g["all"]},
-            "tr": [[x["playerId"], x["name"], an(x["transferDate"]), x["fromClubId"], x["fromClub"], x["toClubId"], x["toClub"], (x["fee"] or {}).get("value"), (x["fee"] or {}).get("localizedFeeText", ""), bool(x["onLoan"]), x.get("marketValue")]
+            "tr": [[x["playerId"], x["name"], an(x["transferDate"]), x["fromClubId"], x["fromClub"], x["toClubId"], x["toClub"], (x["fee"] or {}).get("value"), (x["fee"] or {}).get("localizedFeeText", ""), bool(x["onLoan"]), x.get("marketValue"), mevki((x.get("position") or {}).get("label"))]
                    for x in p["transfers"]["data"] if not x["contractExtension"]]}
 
 
 def kadro_oku(i):
     s = sayfa(f"/teams/{i}/squad")["fallback"][f"team-{i}"]["squad"]["squad"]
-    return {"t": int(time.time()), "o": [[m["id"], m["name"], m.get("transferValue") or 0, m.get("age") or 0, 1 if g["title"] == "coach" else 0] for g in s for m in g["members"]]}
+    return {"t": int(time.time()), "o": [[m["id"], m["name"], m.get("transferValue") or 0, m.get("age") or 0, 1 if g["title"] == "coach" else 0, mevki(m.get("positionIdsDesc"))] for g in s for m in g["members"]]}
+
+
+def mevki_oku(l):
+    """Kadro listelerinde mevkisi olmayan kartlar için oyuncu sayfası: asıl mevki önce gelir. Tur başına 25 oyuncu, sonuç 10 gün saklanır."""
+    M, simdi = oku("mevki.json", {}), time.time()
+    def bak(x):
+        try:
+            f = sayfa(f"/players/{x['i']}")["fallback"][f"player:{x['i']}"].get("positionDescription") or {}
+            return x["i"], mevki(",".join(a["strPosShort"]["label"] for a in sorted(f.get("positions") or [], key=lambda a: (not a["isMainPosition"], -(a.get("occurences") or 0)))))
+        except Exception as h: print("transfer: mevki", x["i"], repr(h)[:80]); return x["i"], None
+    with ThreadPoolExecutor(4) as p:
+        for i, m in p.map(bak, [x for x in l if not x["m"] and simdi - M.get(str(x["i"]), [0])[0] > 10 * GUN][:25]):
+            if m is not None: M[str(i)] = [int(simdi), m]
+    for x in l: x["m"] = x["m"] or M.get(str(x["i"]), [0, ""])[1]
+    yaz("mevki.json", {i: v for i, v in M.items() if simdi - v[0] < 60 * GUN})
 
 
 def tazele():
@@ -68,11 +90,12 @@ def tazele():
             for i, v in p.map(lambda i: dene(lig_oku, i), [i for i in LIG if simdi - L.get(str(i), {"t": 0})["t"] > (1800 if i == 71 else 4 * 3600)]):
                 if v and v["takim"]: L[str(i)] = v
             sira = [k for i in LIG for k in L.get(str(i), {}).get("takim", {})]
-            eski = [k for k in sira if simdi - T.get(k, {"t": 0})["t"] > (GUN if int(k) in DORT else 4 * GUN)]
+            eski = [k for k in sira if simdi - T.get(k, {"t": 0})["t"] > (GUN if int(k) in DORT else 4 * GUN) or len(T[k]["o"][0]) < 6]      # 6: mevkisiz eski kayıt
             for k, v in p.map(lambda k: dene(kadro_oku, k), sorted(eski, key=lambda k: k in T)[:TAVAN]):
                 if v and v["o"]: T[k] = v
         except Kapali as x: print("transfer: FotMob istemedi", x)
     yaz("lig.json", L); yaz("kadro.json", T)
+    for v in L.values(): v["tr"] = [(r + [""])[:12] for r in v["tr"]]
     return L, T
 
 
@@ -87,10 +110,10 @@ class Sozluk:
         self.K = K; self.kre = re.compile(r"\b(" + "|".join(sorted(map(re.escape, K), key=len, reverse=True)) + r")\b(?:'(\w+))?")
         # güncel kulüp: kadro sayfası, ondan sonra duyurulan transfer varsa o
         for k, v in T.items():
-            for i, ad, deger, yas, hoca in v["o"]:
-                if i not in self.o or v["t"] > self.o[i]["t"]: self.o[i] = {"i": i, "ad": ad, "k": int(k), "d": deger, "y": yas, "h": hoca, "t": v["t"]}
+            for i, ad, deger, yas, hoca, *mv in v["o"]:
+                if i not in self.o or v["t"] > self.o[i]["t"]: self.o[i] = {"i": i, "ad": ad, "k": int(k), "d": deger, "y": yas, "h": hoca, "t": v["t"], "m": mv[0] if mv else ""}
         for v in L.values():
-            for i, ad, t, a, _, b, bad, _, _, _, deger in v["tr"]:
+            for i, ad, t, a, _, b, *_ in v["tr"]:
                 if i in self.o and self.o[i]["k"] == a and t > self.o[i]["t"] - 2 * GUN: self.o[i]["k"] = b
         self.tam, say, tek = {}, Counter(), defaultdict(list)
         for o in sorted(self.o.values(), key=lambda o: o["d"]):
@@ -207,7 +230,7 @@ def soylenti(S, haberler):
         asama = "ret" if ret and ret >= anl else "anlasma" if anl else "teklif" if var(TEKLIF) or para.get("teklif") else "gorusme" if var(GORUSME) else "ilgi"
         if len(siteler) < 2 and asama != "ret": asama = "ilgi"      # tek site yazdıysa kartta "anlaşma" ya da "teklif" denmez
         bas = next((h for h, b in l if b), l[0][0])
-        out.append({"i": i, "ad": x["ad"], "yas": x["y"], "a": x["k"], "b": k, "d": x["d"], "as": asama, "n": len(siteler), "t": l[0][0]["t"], "teklif": sec("teklif"), "istenen": sec("istenen") or sec("serbest"), "serbest": not para.get("istenen") and bool(para.get("serbest")), "maas": sec("maas"),
+        out.append({"i": i, "ad": x["ad"], "yas": x["y"], "m": x["m"], "a": x["k"], "b": k, "d": x["d"], "as": asama, "n": len(siteler), "t": l[0][0]["t"], "teklif": sec("teklif"), "istenen": sec("istenen") or sec("serbest"), "serbest": not para.get("istenen") and bool(para.get("serbest")), "maas": sec("maas"),
                     "k": [[h["s"][0], h["u"], h["b"]] for h, _ in [(bas, 0)] + [z for z in l if z[0] is not bas]][:6]})
     return out
 
@@ -227,9 +250,9 @@ def main():
     S = Sozluk(L, T, [duz(h["b"] + " . " + h["o"]) for h in hs])
     resmi, gor = [], set()
     for v in L.values():
-        for i, ad, t, a, aad, b, bad, ucret, tur, kira, deger in v["tr"]:
+        for i, ad, t, a, aad, b, bad, ucret, tur, kira, deger, mv in v["tr"]:
             if (i, b) in gor or simdi - t > 45 * GUN: continue
-            gor.add((i, b)); resmi.append({"i": i, "ad": ad, "yas": S.o.get(i, {}).get("y", 0), "a": a, "b": b, "aad": aad, "bad": bad, "d": deger or 0, "t": t, "ucret": ucret, "tur": "kira" if kira else "bedelsiz" if "free" in tur else ""})
+            gor.add((i, b)); resmi.append({"i": i, "ad": ad, "yas": S.o.get(i, {}).get("y", 0), "m": S.o.get(i, {}).get("m") or mv, "a": a, "b": b, "aad": aad, "bad": bad, "d": deger or 0, "t": t, "ucret": ucret, "tur": "kira" if kira else "bedelsiz" if "free" in tur else ""})
     son = {r["i"]: r["t"] for r in resmi}
     kira = {(v[0], v[3], v[5]) for g in L.values() for v in g["tr"] if v[9]}
     soy = [x for x in soylenti(S, hs) if (x["i"], x["b"], x["a"]) not in kira and x["t"] > son.get(x["i"], 0) and simdi - x["t"] < 7 * GUN]
@@ -246,6 +269,7 @@ def main():
         if not d and 71 not in l and l & set(BES) and (not x["r"] or (x["ucret"] or 0) >= 5e6 or x["d"] >= 8e6): sek["avrupa"].append(n)
         if not x["r"] and x["v"] >= 9 and len(sek["onemli"]) < 9: sek["onemli"].append(n); x["o"] = 1
     lazim = sorted({n for l in sek.values() for n in l}); yer = {n: j for j, n in enumerate(lazim)}
+    mevki_oku([hep[n] for n in lazim])
     yaz("transfer.json", {"t": simdi, "site": {s: v[0] for s, v in tara.SITELER.items()}, "k": [hep[n] for n in lazim], "s": {a: [yer[n] for n in l] for a, l in sek.items()}})
     print("transfer:", len(T), "kadro,", len(hs), "haber,", len(soy), "söylenti,", len(resmi), "resmî", {a: len(l) for a, l in sek.items()})
 
@@ -267,6 +291,7 @@ def test():
     g = next(x for x in soylenti(S, hs) if x["i"] == 6); assert g["istenen"][:3] == [18, None, "€"] and g["maas"][0] == 4.5 and not g["teklif"], g
     assert not cift(S, "Romelu Lukaku'ya büyük ilgi! Beşiktaş formalı kişiyle görüntüsü gündem oldu", "") and all(x["as"] in ("ilgi", "ret") for x in soylenti(S, hs))      # tek site
     assert tutar("8 buçuk milyon euro teklif")[0][:2] == ("teklif", 8.5) and tutar("20-25 milyon sterlin talep")[0] == ("istenen", 20, 25, "£") and tutar("3 milyon taraftar") == []
+    assert mevki("LWB,LB,CB, XX") == "LB,CB" and mevki(None) == ""
     print("transfer testi tamam")
 
 
