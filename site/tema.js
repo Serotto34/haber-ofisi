@@ -70,7 +70,7 @@ header .w{flex-wrap:nowrap!important}header h1.gizle{position:absolute;width:1px
 
 /* ---- hızlı arama: Ctrl+K ya da / ile açılır; dosyalar ilk açılışta iner ---- */
 const sade=s=>String(s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ß/g,'ss').replace(/æ/g,'ae')
-const SAYFA=[['Haber siteleri','15 sitenin gündemi','./#haberler'],['X masası','X’te konuşulanlar','./#x'],['Yatay video fikirleri','Küçük kanallarda tutan uzun videolar','./#yatay'],['Maç Takip','Canlı skor, kadro, istatistik','takip.html'],['Transfer','Söylentiler ve resmî transferler','transfer.html'],['Taktik Tahtası','Üç boyutlu saha, diziliş, çizim','taktik.html'],['Oyuncu Analiz','Yüzdelikler, karşılaştırma','oyuncu.html'],['Piyasa değerleri','Transfermarkt listesi','oyuncu.html#g=piyasa'],['En pahalı transferler','Bütün zamanlar','oyuncu.html#g=transfer'],
+const SAYFA=[['Haber siteleri','15 sitenin gündemi','./#haberler'],['X masası','X’te konuşulanlar','./#x'],['Yatay video fikirleri','Küçük kanallarda tutan uzun videolar','./#yatay'],['Maç Takip','Canlı skor, kadro, istatistik','takip.html'],['Transfer','Söylentiler ve resmî transferler','transfer.html'],['Uçak Takip','Transfer uçuşları, üç boyutlu harita','ucak.html'],['Taktik Tahtası','Üç boyutlu saha, diziliş, çizim','taktik.html'],['Oyuncu Analiz','Yüzdelikler, karşılaştırma','oyuncu.html'],['Piyasa değerleri','Transfermarkt listesi','oyuncu.html#g=piyasa'],['En pahalı transferler','Bütün zamanlar','oyuncu.html#g=transfer'],
  ...[['Süper Lig','tur.1'],['Şampiyonlar Ligi','uefa.champions'],['Avrupa Ligi','uefa.europa'],['Konferans Ligi','uefa.europa.conf'],['Premier Lig','eng.1'],['La Liga','esp.1'],['Serie A','ita.1'],['Bundesliga','ger.1'],['Ligue 1','fra.1']].map(([a,l])=>[a,'Puan durumu ve maçlar','takip.html#lig='+l])]
 function hizliKur(){const ac=document.getElementById('hz-ac');if(!ac)return
  const Y=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c.filter(Boolean));return e},p=Y('dialog',{id:'hizli'}),q=Y('input',{type:'text',placeholder:'Haber, maç, lig ya da oyuncu ara',autocomplete:'off',spellcheck:false}),ls=Y('div',{className:'ls',id:'hz-ls'}),kp=Y('button',{type:'button',className:'kp',textContent:'✕'})
@@ -81,7 +81,7 @@ function hizliKur(){const ac=document.getElementById('hz-ac');if(!ac)return
  const satir=([b,s,u,img])=>{const i=Y('i',{},img?Y('img',{src:img,alt:'',referrerPolicy:'no-referrer',onerror(){this.replaceWith(b[0])}}):b[0]),a=Y('a',{href:u},i,Y('span',{},Y('b',{textContent:b}),s&&Y('small',{textContent:s})));a.setAttribute('role','option');a.tabIndex=-1;return a}
  async function ara(){const n=++no,s=sade(q.value.trim()),ks=s.split(/\s+/).filter(Boolean),uy=t=>{const w=sade(t);return ks.every(k=>w.includes(k))},grup=[]
   const ciz=son=>{if(n!==no)return;const eski=sec;ls.replaceChildren(...grup.filter(g=>g[1].length).flatMap(([ad,l])=>[Y('h2',{textContent:ad}),...l.map(satir)]));ls.querySelectorAll('a').forEach((a,i)=>a.id='hz-'+i);if(!ls.children.length)ls.append(Y('p',{className:'yk',textContent:son?'Bunu bulamadım. Daha kısa yazmayı dene.':'Aranıyor…'}));isaret(son?Math.min(eski,Math.max(0,ls.querySelectorAll('a').length-1)):0)}
-  if(!s){grup.push(['Sayfalar',SAYFA.slice(0,9)],['Ligler',SAYFA.slice(9)]);return ciz()}
+  if(!s){grup.push(['Sayfalar',SAYFA.slice(0,10)],['Ligler',SAYFA.slice(10)]);return ciz()}
   const sf=SAYFA.filter(x=>uy(x[0]));grup.push(['Sayfalar ve ligler',sf.slice(0,5)]);ciz()
   const uz=ks.reduce((a,b)=>b.length>a.length?b:a,'').replace(/[^a-z0-9]/g,''),[h,x,m,oy]=await Promise.all([al('haber.json'),al('x.json'),al('mac.json'),uz.length>2?al(`kariyer/a-${uz.slice(0,3)}.json`):null]);if(n!==no)return
   const hb=(d,k)=>(d?.haberler||[]).filter(v=>uy(v.b+' '+(v.kisi?.[0]||''))).sort((a,b)=>b.v-a.v).slice(0,5).map(v=>[v.b.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu,'').trim().slice(0,110),`${k}, Shorts puanı ${v.v}`,'./#h='+encodeURIComponent(v.id)])
@@ -132,7 +132,8 @@ function kur(){const yer=document.querySelector('#ust')||document.querySelector(
 <section><h3>Görünüm</h3><div class="uc"><button type="button" data-g="koyu">Koyu</button><button type="button" data-g="siyah">Siyah</button><button type="button" data-g="acik">Açık</button></div></section>
 <label class="on"><input type="checkbox" data-a="yesil"><span>Yeşil saha<small>Kapalıyken saha sitenin renginde olur</small></span></label>
 <section><h3 id="tema-by">Boyut</h3><div class="by"><input type="range" min="85" max="125" step="5" aria-labelledby="tema-by"><output></output></div></section>
-<button type="button" class="sf">Sıfırla</button></div>`
+<button type="button" class="sf">Sıfırla</button>
+<section><h3>Site denetçisi</h3><p class="dn">Durum okunuyor</p></section></div>`
  document.body.append(p)
  const $=s=>p.querySelector(s),ayar=(o,n)=>{Object.assign(S,o);sakla();uygula();if(n)$('.du').textContent=n}
  /* lig teması açıkken elle renk seçilirse seçilen renk kazanır */
@@ -146,7 +147,9 @@ function kur(){const yer=document.querySelector('#ust')||document.querySelector(
   /* sayfa pencereye dayanınca daha fazla genişlemez */
   const dolu=document.querySelector('main.w,.w')?.getBoundingClientRect().width>=kok.clientWidth-1;p.querySelectorAll('[data-m]').forEach(q=>{const k=q.dataset.m,art=q.dataset.y>0;q.disabled=S[k]===SINIR[k][+art]||art&&k==='en'&&dolu});p.querySelectorAll('[data-a]').forEach(c=>c.checked=S[c.dataset.a])
   $('.du').textContent=o?`Şu an otomatik: ${ligAd||R[o].ad}`:`Şu an: ${temaAl(k,S.ozel).ad}`}
- p.addEventListener('toggle',e=>{b.setAttribute('aria-expanded',e.newState==='open');yazi()});b.setAttribute('aria-expanded','false')
+ /* denetçi: taramayı onaran görevlinin son raporu, ayarlar açılınca okunur */
+ const denet=async()=>{const y=$('.dn');try{const r=await fetch('durum.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json(),dk=Math.round((Date.now()/1e3-d.t)/60),boz=Object.keys(d.bolum).filter(k=>!d.bolum[k].ok),son=d.gecmis.length;y.textContent=`${dk>60?'Tarama gecikti, son kontrol':'Son kontrol'} ${dk<1?'az önce':dk<120?dk+' dk önce':Math.round(dk/60)+' sa önce'}. ${boz.length?'Onarılıyor: '+boz.join(', ')+'.':'Sorun yok.'}${son?` Son 7 günde ${son} onarım yapıldı.`:''}`}catch{y.textContent='Denetçi raporu bu sayfada yok.'}}
+ p.addEventListener('toggle',e=>{if(e.newState==='open')denet();b.setAttribute('aria-expanded',e.newState==='open');yazi()});b.setAttribute('aria-expanded','false')
  yazi()}
 const kurHep=()=>{hizliKur();kur()};document.readyState==='loading'?addEventListener('DOMContentLoaded',kurHep):kurHep()
 })()
